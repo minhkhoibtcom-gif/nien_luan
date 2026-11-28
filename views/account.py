@@ -5,11 +5,11 @@ cần ít nhất tuổi hoặc thu nhập để xếp được nhóm. "Thường
 """
 import streamlit as st
 
-import auth
-import orders
-import shared
-import ui
-import combos
+from core import auth
+from core import orders
+from core import shared
+from core import ui
+from core import combos
 
 user = shared.require_login()
 
@@ -86,13 +86,6 @@ with left:
 segment, _ = shared.user_segment(user)
 combo, extra = shared.user_offer(user, segment) if segment else (None, None)
 with right:
-    # Đã xếp được nhóm thì không hiện thẻ; chưa đủ thông tin thì nhắc khách điền tuổi hoặc thu nhập
-    if segment is None:
-        with st.container(key="segment_card"):
-            st.markdown("#### Nhóm khách hàng của bạn")
-            st.info("Chưa xếp được nhóm. Hãy điền tuổi hoặc thu nhập (và các thông tin khác nếu muốn) "
-                    "rồi bấm Lưu thông tin.")
-
     # ---------- Đơn hàng của tôi ----------
     st.markdown("#### Đơn hàng của tôi")
     my_orders = orders.user_orders(user["user_id"])

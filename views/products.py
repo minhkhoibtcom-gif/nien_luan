@@ -1,28 +1,25 @@
-"""Trang Sản phẩm: toàn bộ combo và món lẻ, lọc theo danh mục, tìm theo tên, sắp xếp theo giá.
+"""Trang Sản phẩm: toàn bộ món lẻ (không có combo), lọc theo danh mục, tìm theo tên, sắp xếp theo giá.
 
-Danh mục = "Combo" + các loại món trong menu.csv (Gà giòn, Mì Ý, Cơm, Burger, Món thêm, Món phụ, Thức uống).
+Danh mục = các loại món trong menu.csv (Gà giòn, Mì Ý, Cơm, Burger, Món thêm, Món phụ, Thức uống).
 Danh mục đang chọn được giữ trên URL (?danh-muc=...) nên tải lại trang (F5) vẫn giữ bộ lọc.
 """
 import unicodedata
 
 import streamlit as st
 
-import combos
-import shared
-import ui
-from menu import CATEGORY_ICON
+from core import shared
+from core import ui
+from core.menu import CATEGORY_ICON
 
 ALL = "Tất cả"
-COMBO = "Combo"
 SORTS = ["Mặc định", "Giá tăng dần", "Giá giảm dần", "Tên A–Z"]
 
 menu = shared.menu()
-shown, combo_month = combos.displayed()
 categories = list(dict.fromkeys(menu["category"]))  # giữ thứ tự trong menu.csv
 counts = menu["category"].value_counts()
-options = [ALL, COMBO] + categories
-icons = {ALL: "🍽️", COMBO: "🎁", **CATEGORY_ICON}
-sizes = {ALL: len(menu) + len(shown), COMBO: len(shown), **counts.to_dict()}
+options = [ALL] + categories
+icons = {ALL: "🍽️", **CATEGORY_ICON}
+sizes = {ALL: len(menu), **counts.to_dict()}
 
 
 def plain(text):
@@ -31,7 +28,7 @@ def plain(text):
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
 
 
-ui.hero("Sản phẩm", "Toàn bộ combo và món lẻ của FASTBITE. Chọn danh mục hoặc tìm theo tên món.")
+ui.hero("Sản phẩm", "Toàn bộ món của FASTBITE. Chọn danh mục hoặc tìm theo tên món.")
 st.write("")
 
 current = st.query_params.get("danh-muc", ALL)
@@ -54,29 +51,20 @@ def matches(name):
     return not needle or needle in plain(name)
 
 
-# ---------- Combo ----------
-combo_list = [c for c in shown if category in (ALL, COMBO) and (matches(c.name) or matches(f"combo {c.name}"))]
-items = menu if category in (ALL, COMBO) else menu[menu["category"] == category]
-items = items[items["name"].map(matches)] if category != COMBO else items.iloc[0:0]
+items = menu if category == ALL else menu[menu["category"] == category]
+items = items[items["name"].map(matches)]
 if sort == "Giá tăng dần":
-    combo_list.sort(key=lambda c: c.price)
     items = items.sort_values("price", kind="stable")
 elif sort == "Giá giảm dần":
-    combo_list.sort(key=lambda c: -c.price)
     items = items.sort_values("price", ascending=False, kind="stable")
 elif sort == "Tên A–Z":
-    combo_list.sort(key=lambda c: plain(c.name))
     items = items.iloc[items["name"].map(plain).argsort(kind="stable")]
 
-st.caption(f"Tìm thấy {len(combo_list) + len(items)} sản phẩm")
-if not combo_list and items.empty:
+st.caption(f"Tìm thấy {len(items)} sản phẩm")
+if items.empty:
     st.info("Không có sản phẩm nào khớp. Thử bỏ bớt từ khóa hoặc chọn danh mục khác.")
 
-if combo_list:
-    ui.section_title("Combo khuyến mãi" + (f" tháng {combos.month_label(combo_month)}" if combo_month else ""))
-    ui.combo_cards(combo_list, menu, key_prefix="prod_combo", on_add=shared.add_to_cart)
-
-# ---------- Món lẻ: Tất cả thì chia theo loại món, chọn một loại thì hiện thẳng ----------
+# ---------- Món: Tất cả thì chia theo loại món, chọn một loại thì hiện thẳng ----------
 if not items.empty:
     if category == ALL and sort == "Mặc định":
         for cat in categories:
@@ -85,5 +73,5 @@ if not items.empty:
                 ui.section_title(f"{icons.get(cat, '🍽️')} {cat}")
                 ui.item_cards(part, key_prefix=f"prod_{cat}", on_add=shared.add_to_cart)
     else:
-        ui.section_title("Món lẻ" if category == ALL else f"{icons.get(category, '🍽️')} {category}")
+        ui.section_title("Tất cả món" if category == ALL else f"{icons.get(category, '🍽️')} {category}")
         ui.item_cards(items, key_prefix="prod_item", on_add=shared.add_to_cart)

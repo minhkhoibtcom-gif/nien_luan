@@ -1,9 +1,9 @@
 """Đăng nhập: bên trái banner thương hiệu, bên phải thẻ form (như dangnhap.php của web)."""
 import streamlit as st
 
-import auth
-import shared
-import ui
+from core import auth
+from core import shared
+from core import ui
 
 PAGES = shared.PAGES
 shared.redirect_if_logged_in()

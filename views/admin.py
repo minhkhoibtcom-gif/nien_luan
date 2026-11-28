@@ -3,14 +3,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-import auth
-import combos
-import db
-import orders
-import shared
-import ui
-from menu import DEFAULT_COMBOS, combo_lines, list_price, retention_offer
-from segmentation import (AGE_LIMITS, ATT, CAT_COLS, CATEGORY_ORDER, INCOME_GROUPS, INT, SEGMENT_ORDER,
+from core import auth
+from core import combos
+from core import db
+from core import orders
+from core import shared
+from core import ui
+from core.menu import DEFAULT_COMBOS, combo_lines, list_price, retention_offer
+from core.segmentation import (AGE_LIMITS, ATT, CAT_COLS, CATEGORY_ORDER, INCOME_GROUPS, INT, SEGMENT_ORDER,
                           STRATEGIES, predict, segment_profile)
 
 shared.require_admin()

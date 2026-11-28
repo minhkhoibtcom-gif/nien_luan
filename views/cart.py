@@ -5,9 +5,9 @@ Bên trái: các món trong giỏ, có ô chọn món để đặt, sửa số l
 """
 import streamlit as st
 
-import orders
-import shared
-import ui
+from core import orders
+from core import shared
+from core import ui
 
 user = shared.require_login()
 cart = shared.cart()

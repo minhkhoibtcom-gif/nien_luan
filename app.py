@@ -9,9 +9,9 @@ Các trang (thư mục views/):
 """
 import streamlit as st
 
-import db
-import shared
-import ui
+from core import db
+from core import shared
+from core import ui
 
 st.set_page_config(page_title=ui.SITE_NAME, page_icon=str(ui.LOGO), layout="wide")
 ui.apply_theme()

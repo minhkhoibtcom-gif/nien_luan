@@ -1,9 +1,9 @@
 """Đăng ký: cùng bố cục với trang đăng nhập (như dangky.php của web). Đăng ký xong tự đăng nhập."""
 import streamlit as st
 
-import auth
-import shared
-import ui
+from core import auth
+from core import shared
+from core import ui
 
 PAGES = shared.PAGES
 shared.redirect_if_logged_in()

@@ -1,10 +1,10 @@
 """Trang chủ (bố cục như trang chủ web La Che Fresca): banner, nhóm món, Dành cho bạn, combo khuyến mãi, thực đơn, cam kết."""
 import streamlit as st
 
-import combos
-import shared
-import ui
-from menu import GROUP_ICON
+from core import combos
+from core import shared
+from core import ui
+from core.menu import GROUP_ICON
 
 PAGES = shared.PAGES
 user = shared.current_user()
