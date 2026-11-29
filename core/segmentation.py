@@ -98,16 +98,23 @@ def load_tags(path=DATA_DIR / "item_vectors.csv"):
 
 
 def item_groups(menu=None, tags=None):
-    """Nhóm món (GROUPS) của từng mã món trong menu."""
+    """Nhóm món (GROUPS) của từng mã món trong menu, suy ra từ tag loai:* của món (không theo danh mục hiển thị,
+    vd gà viên bày ở danh mục Gà giòn nhưng tag là món ăn kèm). Món chưa có tag thì suy theo danh mục."""
     menu = pd.read_csv(MENU_FILE) if menu is None else menu
     tags = load_tags() if tags is None else tags
+    by_tag = {"loai:burger": "burger", "loai:com": "com", "loai:mi_y": "mi_y", "loai:an_kem": "an_kem",
+              "loai:trang_mieng": "trang_mieng", "loai:nuoc": "nuoc"}
     by_category = {"Burger": "burger", "Cơm": "com", "Mì Ý": "mi_y", "Món thêm": "an_kem",
                    "Món phụ": "trang_mieng", "Thức uống": "nuoc"}
     out = {}
     for r in menu.itertuples():
-        if r.category == "Gà giòn":
-            spicy = r.item_id in tags.index and tags.loc[r.item_id].get("vi:cay", 0) > 0
-            out[r.item_id] = "ga_cay" if spicy else "ga_truyen_thong"
+        t = tags.loc[r.item_id] if r.item_id in tags.index else None
+        if t is not None and t.get("loai:ga", 0) > 0:
+            out[r.item_id] = "ga_cay" if t.get("vi:cay", 0) > 0 else "ga_truyen_thong"
+        elif t is not None and any(t.get(k, 0) > 0 for k in by_tag):
+            out[r.item_id] = next(g for k, g in by_tag.items() if t.get(k, 0) > 0)
+        elif r.category == "Gà giòn":
+            out[r.item_id] = "ga_truyen_thong"
         else:
             out[r.item_id] = by_category.get(r.category, "an_kem")
     return out
