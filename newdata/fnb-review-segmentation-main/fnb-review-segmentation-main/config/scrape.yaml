@@ -1,0 +1,48 @@
+# Cấu hình cào dữ liệu. Thêm chuỗi mới = thêm một mục trong `chains`.
+
+region:
+  name: hcm
+  location_query: "Ho Chi Minh City, Vietnam"
+  # So khớp trên địa chỉ đã bỏ dấu + viết thường. Chi nhánh không khớp sẽ bị loại.
+  address_patterns: ["ho chi minh", "hcm", "sai gon", "saigon"]
+
+language: vi
+
+actors:
+  places: compass/crawler-google-places
+  reviews: compass/Google-Maps-Reviews-Scraper
+
+# Giá gói FREE của Apify, kiểm tra ngày 2026-11-29. Chỉ dùng để ước lượng chi phí.
+pricing_usd:
+  actor_start: 0.007
+  place: 0.004
+  place_filter: 0.001
+  review: 0.0006
+
+discover:
+  max_places_per_search: 200
+
+reviews:
+  max_reviews_per_place: 200
+  sort: newest            # newest | mostRelevant | highestRanking | lowestRanking
+  start_date: null        # ví dụ "2023-01-01": chỉ lấy review mới hơn ngày này
+  places_per_run: 10      # số chi nhánh mỗi lần gọi actor
+  max_cost_usd: 4.5       # chặn nếu ước lượng vượt mức này (trừ khi --yes hoặc --budget-usd)
+  max_batch_usd: 2.0      # trần chi phí một lần gọi actor; lô lớn hơn bị chia nhỏ
+
+clean:
+  min_words: 3            # review ngắn hơn số từ này bị loại
+
+chains:
+  kfc:
+    display_name: KFC
+    search_terms: ["KFC"]
+    name_pattern: '^kfc\b'
+  lotteria:
+    display_name: Lotteria
+    search_terms: ["Lotteria"]
+    name_pattern: '^lotteria\b'
+  jollibee:
+    display_name: Jollibee
+    search_terms: ["Jollibee"]
+    name_pattern: '^jollibee\b'

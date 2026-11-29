@@ -1,0 +1,50 @@
+item_id,name,price_vnd,group,loai,dam,vi,aliases,available,source
+ga_ran,Gà Rán,37000,mon_le,ga,ga,truyen_thong,gà|gà rán|gà rán truyền thống|gà giòn|gà chiên giòn|gà chiên|gà kfc|miếng gà|original|original recipe|fried chicken|gà rán kfc,1,kfcvietnam.com.vn/menu
+ga_ran_cay,Gà Rán Cay,37000,mon_le,ga,ga,cay,gà rán cay|gà cay|gà giòn cay|hot spicy|gà chiên cay,0,nhắc trong review; không còn trên menu
+ga_xot_mam_toi,Gà Xốt Mắm Tỏi,40000,mon_le,ga,ga,cay|sot_ngot,gà xốt mắm tỏi|gà sốt mắm tỏi|gà mắm tỏi|mắm tỏi,1,kfcvietnam.com.vn/menu
+ga_tenders,Gà Rán Tenders,42000,mon_le,ga,ga,truyen_thong,tender|tenders|gà tender|gà rán tender|gà không xương|phi lê gà giòn|phi lê gà rán,1,kfcvietnam.com.vn/menu
+ga_quay,Phi-lê Gà Quay,43000,mon_le,ga,ga,truyen_thong,gà quay|phi lê gà quay|phi-lê gà quay|gà quay không tiêu|gà quay tiêu,1,kfcvietnam.com.vn/menu
+ga_popcorn,Gà Viên Popcorn,40000,mon_le,an_kem,ga,truyen_thong,gà viên|gà popcorn|popcorn|gà viên chiên|gà viên popcorn,1,kfcvietnam.com.vn/menu
+ga_popcorn_pho_mai,Gà Popcorn Lắc Phô Mai,42000,mon_le,an_kem,ga,pho_mai,gà popcorn lắc phô mai|popcorn lắc phô mai|gà lắc phô mai|gà viên phô mai,1,kfcvietnam.com.vn/menu
+ga_popcorn_bo_toi,Gà Popcorn Lắc Bơ Tỏi,42000,mon_le,an_kem,ga,bo_toi,gà popcorn lắc bơ tỏi|popcorn lắc bơ tỏi|gà lắc bơ tỏi|gà viên bơ tỏi,1,kfcvietnam.com.vn/menu
+burger_ga_yo,Burger Gà Yo,30000,mon_le,burger,ga,truyen_thong,burger gà yo|burger yo|gà yo|hamburger gà yo,1,kfcvietnam.com.vn/menu
+burger_zinger,Burger Gà Zinger,56000,mon_le,burger,ga,cay,zinger|burger zinger|burger gà zinger|hamburger zinger,1,kfcvietnam.com.vn/menu
+burger_tom,Burger Tôm,45000,mon_le,burger,tom,truyen_thong,burger tôm|hamburger tôm|bánh mì tôm|shrimp burger,1,kfcvietnam.com.vn/menu
+burger_ga_quay,Burger Phi-lê Gà Quay,56000,mon_le,burger,ga,truyen_thong,burger gà quay|burger phi lê|burger phi lê gà quay|hamburger gà quay,1,kfcvietnam.com.vn/menu
+mi_y_xuc_xich,Mì Ý Xúc Xích Gà,38000,mon_le,mi_y,ga,sot_ngot,mì ý xúc xích|mỳ ý xúc xích|migaxuxi|mì ý|mỳ ý|spaghetti|mì spaghetti,1,kfcvietnam.com.vn/menu
+mi_y_ga_vien,Mì Ý Gà Viên,43000,mon_le,mi_y,ga,sot_ngot,mì ý gà viên|mỳ ý gà viên,1,kfcvietnam.com.vn/menu
+mi_y_ga_ran,Mì Ý Gà Rán,68000,mon_le,mi_y,ga,sot_ngot,mì ý gà rán|mỳ ý gà rán|migaxuxi gà rán,1,kfcvietnam.com.vn/menu
+com_ga_ran,Cơm Gà Rán,49000,mon_le,com,ga,truyen_thong,cơm gà rán|cơm gà|cơm gà giòn,1,kfcvietnam.com.vn/menu
+com_ga_nanban,Cơm Gà Viên Nanban,40000,mon_le,com,ga,sot_ngot,cơm gà nanban|cơm gà viên nanban|cơm nanban|nanban,1,kfcvietnam.com.vn/menu
+com_ga_quay,Cơm Phi-lê Gà Quay,54000,mon_le,com,ga,truyen_thong,cơm gà quay|cơm phi lê gà quay|cơm phi lê,1,kfcvietnam.com.vn/menu
+com_zinger_gravy,Cơm Gà Zinger Gravy,47000,mon_le,com,ga,cay,cơm zinger|cơm gà zinger|cơm gà zinger gravy|gravy,1,kfcvietnam.com.vn/menu
+com_zinger_nanban,Cơm Gà Zinger Nanban,47000,mon_le,com,ga,cay|sot_ngot,cơm gà zinger nanban|cơm zinger nanban,1,kfcvietnam.com.vn/menu
+com_ga_mam_toi,Cơm Gà Xốt Mắm Tỏi,52000,mon_le,com,ga,cay|sot_ngot,cơm gà xốt mắm tỏi|cơm gà sốt mắm tỏi|cơm gà mắm tỏi,1,kfcvietnam.com.vn/menu
+khoai_tay_chien,Khoai Tây Chiên,20000,mon_le,an_kem,khong,truyen_thong,khoai tây chiên|khoai chiên|khoai tây|french fries|fries|khoai,1,kfcvietnam.com.vn/menu
+khoai_lac_pho_mai,Khoai Lắc Phô Mai,32000,mon_le,an_kem,khong,pho_mai,khoai lắc phô mai|khoai phô mai|khoai tây lắc phô mai,1,kfcvietnam.com.vn/menu
+khoai_lac_bo_toi,Khoai Lắc Bơ Tỏi,32000,mon_le,an_kem,khong,bo_toi,khoai lắc bơ tỏi|khoai bơ tỏi|khoai tây lắc bơ tỏi,1,kfcvietnam.com.vn/menu
+khoai_tay_nghien,Khoai Tây Nghiền,13000,mon_le,an_kem,khong,truyen_thong,khoai tây nghiền|khoai nghiền|mashed potato,1,kfcvietnam.com.vn/menu
+bap_cai_tron,Bắp Cải Trộn,13000,mon_le,an_kem,khong,sot_ngot,bắp cải trộn|bắp cải|salad bắp cải|coleslaw,1,kfcvietnam.com.vn/menu
+salad_xot_me,Salad Xốt Mè Rang,22000,mon_le,an_kem,khong,sot_ngot,salad xốt mè|salad sốt mè|salad mè rang|salad,1,kfcvietnam.com.vn/menu
+salad_ga_vien,Salad Hạt Gà Viên,37000,mon_le,an_kem,ga,sot_ngot,salad gà viên|salad hạt gà viên|salad gà|gà chiên giòn salad,1,kfcvietnam.com.vn/menu
+pho_mai_vien,Phô Mai Viên,38000,mon_le,an_kem,khong,pho_mai,phô mai viên|cheese ball|phomai viên,1,kfcvietnam.com.vn/menu
+sup_rong_bien,Súp Rong Biển,20000,mon_le,an_kem,khong,truyen_thong,súp rong biển|súp|soup,1,kfcvietnam.com.vn/menu
+banh_trung,Bánh Trứng,20000,mon_le,trang_mieng,khong,sot_ngot,bánh trứng|bánh tart trứng|tart trứng|egg tart|bánh tart,1,kfcvietnam.com.vn/menu
+kem,Kem,10000,mon_le,trang_mieng,khong,sot_ngot,kem|kem cây|kem ốc quế|sundae|kem sundae,0,nhắc trong review; không còn trên menu
+pepsi,Pepsi,13000,mon_le,nuoc,khong,sot_ngot,pepsi|nước ngọt|nước có ga,1,kfcvietnam.com.vn/menu
+pepsi_khong_duong,Pepsi Không Đường,13000,mon_le,nuoc,khong,truyen_thong,pepsi không đường|pepsi zero|pepsi không calo,1,kfcvietnam.com.vn/menu
+seven_up,7Up,13000,mon_le,nuoc,khong,sot_ngot,7up|7 up|seven up,1,kfcvietnam.com.vn/menu
+lipton,Lipton,13000,mon_le,nuoc,khong,truyen_thong,lipton|trà lipton|trà đá,1,kfcvietnam.com.vn/menu
+combo_1_mieng_ga,Combo 1 Miếng Gà,59000,combo_1,ga|an_kem|nuoc,ga,truyen_thong,combo 1 miếng gà|combo gà 1 miếng|combo lót dạ,1,kfcvietnam.com.vn/menu
+combo_2_mieng_ga,Combo 2 Miếng Gà,91000,combo_1,ga|an_kem|nuoc,ga,truyen_thong,combo 2 miếng gà|combo gà 2 miếng,1,kfcvietnam.com.vn/menu
+combo_mot_minh_chill,Combo Một Mình Chill,91000,combo_1,ga|mi_y|an_kem|nuoc,ga,truyen_thong|sot_ngot,combo một mình chill|combo một mình,1,kfcvietnam.com.vn/menu
+combo_burger_zinger,Combo Burger Zinger,79000,combo_1,burger|an_kem|nuoc,ga,cay,combo burger zinger|combo zinger,1,kfcvietnam.com.vn/menu
+combo_burger_tom,Combo Burger Tôm,69000,combo_1,burger|an_kem|nuoc,tom,truyen_thong,combo burger tôm|combo tôm,1,kfcvietnam.com.vn/menu
+combo_burger_ga_yo,Combo Burger Gà Yo,56000,combo_1,burger|an_kem|nuoc,ga,truyen_thong,combo burger gà yo|combo gà yo,1,kfcvietnam.com.vn/menu
+combo_com_ga_ran,Combo Cơm Gà Rán,56000,combo_1,com|nuoc,ga,truyen_thong,combo cơm gà rán|combo cơm gà|combo cơm,1,kfcvietnam.com.vn/menu
+combo_mi_y_tenders,Combo Mì Ý & Gà Tenders,79000,combo_1,mi_y|ga|nuoc,ga,sot_ngot,combo mì ý gà tenders|combo mì ý tender|combo mì ý|combo mỳ ý,1,kfcvietnam.com.vn/menu
+combo_cho_be,Combo Cho Bé,59000,combo_1,mi_y|ga,ga,sot_ngot,combo cho bé|combo trẻ em|combo bé,1,kfcvietnam.com.vn/menu
+combo_nhom_2,Combo Nhóm 2 Người,169000,combo_nhom,ga|an_kem|nuoc,ga,truyen_thong,combo nhóm 2|combo 2 người|combo nhóm 2 no nê|combo hai người|combo cặp đôi|combo hai mình,1,kfcvietnam.com.vn/menu
+combo_nhom_3,Combo Nhóm 3 Người,239000,combo_nhom,ga|an_kem|nuoc,ga,truyen_thong,combo nhóm 3|combo 3 người|combo nhóm 3 tụ tập|combo ba người,1,kfcvietnam.com.vn/menu
+combo_gia_dinh,Combo Gia Đình,169000,combo_nhom,mi_y|ga|an_kem,ga,truyen_thong|sot_ngot,combo gia đình|combo family|combo 4 người,1,kfcvietnam.com.vn/menu
+xo_ga,Xô Gà,185000,combo_nhom,ga,ga,truyen_thong,xô gà|xô gà rán|bucket|xô 5 miếng|xô zòn zã|xô zui zẻ|thùng gà,1,kfcvietnam.com.vn/menu

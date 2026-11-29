@@ -1,0 +1,30 @@
+# Cấu hình bước 2–4. Bộ tag CỐ ĐỊNH: thêm tag mới = phải tính lại toàn bộ vector món và khách.
+
+tags:
+  # Nhóm -> danh sách tag hợp lệ. Cột tương ứng trong menu: loai, dam, vi (tách bằng "|").
+  loai: [ga, burger, com, mi_y, an_kem, nuoc, trang_mieng]
+  dam: [ga, bo, tom, ca, khong]
+  vi: [cay, pho_mai, sot_ngot, bo_toi, truyen_thong]
+  # Hai nhóm dưới được suy ra tự động, không nhập tay:
+  hinh_thuc: [mon_le, combo_1, combo_nhom]   # từ cột `group` của menu
+  gia: [re, trung_binh, cao]                 # từ `price_vnd` theo price_bands
+
+# Kiểu vector món:
+#   binary: 1 = món có tính chất đó, 0 = không (mặc định). Vector khách = tỷ lệ khen ròng theo từng tag, trong [-1, 1].
+#   idf_l2: nhân IDF (tag phổ biến nhẹ hơn) rồi chuẩn hóa độ dài về 1.
+item_vector: binary
+
+price_bands_vnd:      # giá < re_max -> re; < trung_binh_max -> trung_binh; còn lại -> cao
+  re_max: 40000
+  trung_binh_max: 100000
+
+extract:
+  fuzzy_threshold: 90        # rapidfuzz partial_ratio, chỉ áp dụng cho alias đủ dài, không chứa số
+  min_fuzzy_alias_len: 6     # alias ngắn hơn chỉ so khớp chính xác theo từ
+  recommended_threshold: 85  # so khớp trường "Những món ăn đề xuất"
+  star_weights: {5: 2, 4: 1, 3: 0, 2: -1, 1: -1}
+  recommended_min_weight: 1  # món khách tự đề xuất được coi là khen, tối thiểu +1
+  eval_sample_size: 200
+
+customers:
+  min_items_for_training: 2

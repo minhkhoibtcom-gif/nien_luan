@@ -1,0 +1,22 @@
+[
+  {"reviewId": "R1", "reviewerId": "1107587599", "reviewerNumberOfReviews": 12, "isLocalGuide": true,
+   "placeId": "P1", "title": "KFC Nguyễn Trãi", "stars": 5,
+   "text": "Gà rán giòn ngonnnn 😋 khoai tây chiên hơi nguội, nhân viên vui vẻ. Hoà cả làng!",
+   "textTranslated": null, "originalLanguage": "vi", "publishedAtDate": "2025-06-01T10:00:00.000Z",
+   "likesCount": 2, "reviewImageUrls": ["https://x/1.jpg", "https://x/2.jpg"],
+   "reviewContext": {"Dịch vụ": "Ăn tại chỗ", "Loại bữa ăn": "Bữa trưa", "Giá mỗi người": "₫1–100.000"},
+   "reviewDetailedRating": {"Đồ ăn": 5, "Dịch vụ": 4, "Bầu không khí": 4},
+   "responseFromOwnerText": "Cảm ơn bạn"},
+  {"reviewId": "R2", "reviewerId": "2222", "placeId": "P1", "title": "KFC Nguyễn Trãi", "stars": 2,
+   "text": "Burger zinger was cold", "textTranslated": "Burger zinger bị nguội", "originalLanguage": "en",
+   "publishedAtDate": "2025-05-01T10:00:00.000Z",
+   "reviewContext": {"Service": "Take out", "Meal type": "Dinner", "Price per person": "₫100,000–200,000", "Recommended dishes": "Zinger"},
+   "reviewDetailedRating": {"Food": 2, "Service": 3, "Atmosphere": 3}},
+  {"reviewId": "R3", "placeId": "P2", "title": "KFC Sư Vạn Hạnh", "stars": 4, "text": null,
+   "publishedAtDate": "2025-04-01T10:00:00.000Z"},
+  {"reviewId": "R4", "reviewerId": "3333", "placeId": "P2", "title": "KFC Sư Vạn Hạnh", "stars": 3, "text": "ok",
+   "publishedAtDate": "2025-03-01T10:00:00.000Z"},
+  {"reviewId": "R5", "reviewerId": "1107587599", "placeId": "P2", "title": "KFC Sư Vạn Hạnh", "stars": 1,
+   "text": "Cơm gà sốt cay quá mặn, chờ 30 phút", "originalLanguage": "vi", "publishedAtDate": "2025-02-01T10:00:00.000Z",
+   "reviewContext": {"Loại đơn đặt món": "Mang đi", "Loại hình bữa ăn": "Bữa tối", "Quy mô nhóm": "2 người", "Đã đến vào": "Ngày trong tuần", "Giá mỗi người": "100-200 N ₫"}}
+]

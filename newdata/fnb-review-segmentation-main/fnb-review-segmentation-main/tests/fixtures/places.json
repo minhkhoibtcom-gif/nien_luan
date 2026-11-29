@@ -1,0 +1,8 @@
+[
+  {"title": "KFC Nguyễn Trãi", "placeId": "P1", "address": "273 Nguyễn Trãi, Phường 2, Quận 5, Thành phố Hồ Chí Minh", "city": "Thành phố Hồ Chí Minh", "neighborhood": "Quận 5", "location": {"lat": 10.75, "lng": 106.68}, "totalScore": 4.0, "reviewsCount": 1200, "categoryName": "Nhà hàng gà rán", "url": "https://maps.google.com/?cid=1"},
+  {"title": "KFC Sư Vạn Hạnh", "placeId": "P2", "address": "11 Sư Vạn Hạnh, Quận 10, Hồ Chí Minh", "city": "Hồ Chí Minh", "totalScore": 3.8, "reviewsCount": 30, "permanentlyClosed": false},
+  {"title": "KFC Bà Triệu", "placeId": "P3", "address": "50 Bà Triệu, Hoàn Kiếm, Hà Nội", "city": "Hà Nội", "reviewsCount": 500},
+  {"title": "Gà rán kiểu KFC Cô Ba", "placeId": "P4", "address": "Quận 3, TP. HCM", "reviewsCount": 10},
+  {"title": "KFC Nguyễn Trãi", "placeId": "P1", "address": "273 Nguyễn Trãi, Quận 5, Thành phố Hồ Chí Minh"},
+  {"title": "KFC Cũ Quận 1", "placeId": "P5", "address": "Lê Lợi, Quận 1, Sài Gòn", "reviewsCount": 80, "permanentlyClosed": true}
+]
