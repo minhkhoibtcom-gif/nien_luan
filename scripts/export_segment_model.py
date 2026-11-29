@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
 
-from core import segmentation as seg
+from core import segmentation_genz as seg
 
 
 def main():

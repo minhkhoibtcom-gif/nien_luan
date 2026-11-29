@@ -41,7 +41,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
 
-from core.segmentation import CAT_COLS, CAT_IDX, K, NUM_COLS, load_customers
+from core.segmentation_genz import CAT_COLS, CAT_IDX, K, NUM_COLS, load_customers
 
 HERE = Path(__file__).parent
 OUT = HERE / "figures" / "so_sanh"

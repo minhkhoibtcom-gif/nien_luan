@@ -17,6 +17,7 @@ import secrets
 from datetime import datetime, timedelta
 
 from core import db
+from core.segmentation import CHANNELS, SELECTABLE_GROUPS
 
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 15
@@ -25,9 +26,9 @@ SESSION_DAYS = 7
 
 # Cột hồ sơ được sửa trong trang Tài khoản (đều không bắt buộc)
 CONTACT_FIELDS = ["name", "phone", "address_line", "address_commune", "address_province"]
-# Khách tự khai: 5 thuộc tính của mô hình (Thái độ và Ý định đặt tiếp lấy từ đánh giá và đơn hàng, orders.py)
-# và party_size (thường đặt cho mấy người, chỉ dùng để chọn cỡ combo)
-SURVEY_FIELDS = ["age", "income", "gender", "marital_status", "education", "party_size"]
+# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách segmentation.GROUPS) và kênh mua.
+# Các cột tuổi, thu nhập... của mô hình Gen Z cũ vẫn còn trong bảng nhưng không còn sửa ở đây.
+SURVEY_FIELDS = ["taste_groups", "channel"]
 
 class AuthError(Exception):
     """Lỗi hiển thị được cho người dùng (dữ liệu không hợp lệ, sai mật khẩu...)."""
@@ -141,6 +142,11 @@ def update_profile(user_id, values):
     for k in ("address_line", "address_commune", "address_province"):
         if data[k] and len(data[k]) > 255:
             raise AuthError("Địa chỉ quá dài.")
+    groups = data["taste_groups"]
+    if isinstance(groups, (list, tuple)):
+        groups = ",".join(g for g in groups if g in SELECTABLE_GROUPS)
+    data["taste_groups"] = groups or None
+    data["channel"] = data["channel"] if data["channel"] in CHANNELS else None
     data["profile_updated_at"] = _now().isoformat(" ")
     sets = ", ".join(f"{k} = ?" for k in data)
     with _connect() as conn:

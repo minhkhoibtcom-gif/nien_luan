@@ -1,7 +1,7 @@
-"""Tài khoản của tôi (như hoso.php của web): thông tin cá nhân, thông tin để xếp nhóm, nhóm và combo gợi ý.
+"""Tài khoản của tôi (như hoso.php của web): thông tin cá nhân, món hay gọi, đơn hàng, nhóm và combo gợi ý.
 
-Mọi ô đều không bắt buộc (trừ họ tên đã có từ lúc đăng ký). Ô bỏ trống được bỏ qua khi xếp nhóm:
-cần ít nhất tuổi hoặc thu nhập để xếp được nhóm. "Thường đặt cho mấy người" chỉ dùng để chọn cỡ combo.
+Mọi ô đều không bắt buộc (trừ họ tên đã có từ lúc đăng ký). Nhóm khẩu vị tính theo đơn hàng khi khách đã đặt
+từ shared.MIN_ORDER_ITEMS phần món; chưa đủ thì theo các nhóm món khách tự chọn; bỏ trống thì chưa xếp nhóm.
 """
 import streamlit as st
 
@@ -10,6 +10,7 @@ from core import orders
 from core import shared
 from core import ui
 from core import combos
+from core.segmentation import CHANNEL_LABEL, CHANNELS, GROUP_LABEL, SELECTABLE_GROUPS
 
 user = shared.require_login()
 
@@ -17,15 +18,6 @@ ui.hero(f"Xin chào, {user['name']}",
         f"{user['email']} · Thành viên từ {user['created_at'][8:10]}/{user['created_at'][5:7]}/{user['created_at'][:4]}",
         ["Quản trị viên"] if shared.is_admin(user) else [])
 st.write("")
-
-
-def choice(field):
-    """Ô chọn có thể bỏ trống; trả về giá trị của mô hình (Nam, Độc thân...) hoặc None."""
-    options = shared.OPTIONS[field]
-    current = user.get(field)
-    return st.selectbox(shared.FIELD_LABELS[field], options,
-                        index=options.index(current) if current in options else None,
-                        placeholder="Chọn...", key=f"f_{field}")
 
 
 left, right = st.columns([7, 5], gap="large")
@@ -39,23 +31,14 @@ with left:
         c1, c2 = st.columns(2)
         address_commune = c1.text_input("Phường/Xã", value=user["address_commune"] or "", max_chars=100)
         address_province = c2.text_input("Tỉnh/Thành phố", value=user["address_province"] or "", max_chars=100)
-        c1, c2 = st.columns(2)
-        age = c1.number_input(shared.FIELD_LABELS["age"], min_value=10, max_value=100, value=user["age"],
-                              step=1)
-        with c2:
-            income = choice("income")
-        c1, c2 = st.columns(2)
-        with c1:
-            gender = choice("gender")
-            education = choice("education")
-        with c2:
-            marital_status = choice("marital_status")
-            party_size = st.number_input(shared.FIELD_LABELS["party_size"], min_value=1, max_value=20,
-                                         value=user["party_size"], step=1, placeholder="Số người",
-                                         help="Chỉ dùng để gợi ý combo đúng cỡ, không dùng để xếp nhóm.")
-        st.caption("Ngoài họ tên, mọi ô đều không bắt buộc; ô bỏ trống được bỏ qua. Tuổi, thu nhập, giới tính, "
-                   "hôn nhân, học vấn dùng để xếp nhóm và gợi ý combo (cần ít nhất tuổi hoặc thu nhập). "
-                   "Thái độ và ý định đặt tiếp được lấy từ đánh giá và đơn hàng của bạn.")
+        st.markdown("#### Món bạn hay gọi")
+        groups = st.multiselect("Bạn hay gọi những món gì?", SELECTABLE_GROUPS, default=shared.chosen_groups(user),
+                                format_func=GROUP_LABEL.get, placeholder="Chọn một hoặc vài nhóm món...")
+        channel = st.selectbox("Bạn thường mua thế nào?", CHANNELS, format_func=CHANNEL_LABEL.get,
+                               index=CHANNELS.index(user["channel"]) if user.get("channel") in CHANNELS else None,
+                               placeholder="Chọn...")
+        st.caption("Không bắt buộc. Khi bạn đã đặt từ vài món, hệ thống tự xếp nhóm khẩu vị theo đơn hàng; "
+                   "chưa có đơn thì dùng các món bạn chọn ở đây. Bỏ trống thì chưa có combo gợi ý riêng.")
         saved = st.form_submit_button("Lưu thông tin", type="primary")
 
     if saved:
@@ -63,8 +46,7 @@ with left:
             auth.update_profile(user["user_id"], {
                 "name": name, "phone": phone, "address_line": address_line,
                 "address_commune": address_commune, "address_province": address_province,
-                "age": age, "income": income, "gender": gender, "marital_status": marital_status,
-                "education": education, "party_size": party_size,
+                "taste_groups": groups, "channel": channel,
             })
             shared.flash("success", "Đã lưu thông tin.")
             st.rerun()
@@ -83,7 +65,7 @@ with left:
                 except auth.AuthError as e:
                     st.error(str(e))
 
-segment, _ = shared.user_segment(user)
+segment, source = shared.user_segment(user)
 combo, extra = shared.user_offer(user, segment) if segment else (None, None)
 with right:
     # ---------- Đơn hàng của tôi ----------
@@ -120,5 +102,6 @@ with right:
 
 if segment is not None:
     ui.section_title("Combo khuyến mãi cho bạn")
-    ui.combo_cards(combos.for_segment(segment), shared.menu(), highlight=combo.combo_id, extra_offer=extra,
-                   key_prefix="acc", on_add=shared.add_to_cart)
+    st.caption(f"Nhóm khẩu vị của bạn: **{segment}** (theo {source}).")
+    ui.combo_cards(combos.for_segment(segment), shared.menu(), highlight=combo.combo_id if combo else None,
+                   extra_offer=extra, key_prefix="acc", on_add=shared.add_to_cart)

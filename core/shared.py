@@ -5,27 +5,19 @@ from core import auth
 from core import combos
 from core import orders
 from core.menu import load_menu, retention_offer
-from core.segmentation import ATT, CATEGORY_ORDER, INCOME_GROUPS, INT, NUM_COLS, CAT_COLS, predict_partial, train
+from core.segmentation import SELECTABLE_GROUPS, predict_shares, trained
 
 # Trang của app (app.py gán khi khởi tạo st.navigation) để các trang gọi st.page_link / st.switch_page
 PAGES = {}
 
-# Cột trong database -> cột của mô hình (Thái độ, Ý định đặt tiếp lấy từ đơn hàng và đánh giá)
-FIELD_MAP = {"age": "Tuổi", "income": "Thu nhập", "gender": "Giới tính", "marital_status": "Hôn nhân",
-             "education": "Học vấn"}
-N_FEATURES = len(NUM_COLS) + len(CAT_COLS)
-# Lựa chọn của các ô chọn trên form; giá trị lưu trong database chính là giá trị của mô hình
-OPTIONS = {"income": CATEGORY_ORDER["Nhóm thu nhập"], "gender": CATEGORY_ORDER["Giới tính"],
-           "marital_status": CATEGORY_ORDER["Hôn nhân"], "education": CATEGORY_ORDER["Học vấn"]}
-FIELD_LABELS = {
-    "age": "Tuổi", "income": "Thu nhập mỗi tháng", "gender": "Giới tính", "marital_status": "Tình trạng hôn nhân",
-    "education": "Học vấn", "party_size": "Bạn thường đặt cho mấy người?",
-}
+MIN_ORDER_ITEMS = 2  # từ 2 phần món đã đặt thì xếp cụm theo đơn hàng, ít hơn thì theo nhóm món khách tự chọn
+SOURCE_ORDERS, SOURCE_SELF = "đơn hàng", "tự chọn"
+IGNORED_ORDER_GROUPS = {"nuoc"}
 
 
 @st.cache_resource(show_spinner=False)
 def _train_model():
-    return train()
+    return trained()
 
 
 # Vòng tròn xoay giữa màn hình (không kèm chữ) trong lúc huấn luyện mô hình lần đầu
@@ -120,33 +112,43 @@ def is_admin(user):
     return bool(user) and user["role"] == "admin"
 
 
-def user_values(user, behavior=None):
-    """7 thuộc tính của mô hình cho một khách: 5 thuộc tính tự khai trong hồ sơ, Thái độ và Ý định đặt tiếp suy ra
-    từ đánh giá và đơn hàng (orders.behavior). None = bỏ trống, được bỏ qua khi xếp nhóm."""
-    values = {}
-    for field, col in FIELD_MAP.items():
-        value = user.get(field)
-        if field in OPTIONS and value not in OPTIONS[field]:  # bỏ trống, hoặc giá trị của dataset cũ
-            value = None
-        values[col] = value
-    if values["Thu nhập"] is not None:
-        values["Thu nhập"] = INCOME_GROUPS[values["Thu nhập"]]
-    b = behavior or orders.behavior(user["user_id"])
-    values.update({ATT: b["attitude"], INT: b["intention"]})
-    return values
+def chosen_groups(user):
+    """Nhóm món khách tự chọn "hay gọi" (lưu dạng chuỗi cách nhau dấu phẩy)."""
+    return [g for g in (user.get("taste_groups") or "").split(",") if g in SELECTABLE_GROUPS]
 
 
-def user_segment(user, behavior=None):
-    """(tên cụm hoặc None, số thông tin đã dùng) cho khách; ô bỏ trống được bỏ qua.
-    behavior: kết quả orders.behavior đã tính sẵn (trang quản trị), để khỏi truy vấn lại."""
-    return predict_partial(load_model(), user_values(user, behavior))
+def user_taste(user, counts=None):
+    """(tỷ lệ nhóm món, nguồn) của khách: từ MIN_ORDER_ITEMS phần món đã đặt thì tính theo đơn hàng, không thì
+    chia đều các nhóm khách tự chọn; không có gì thì (None, None).
+    Khi tính theo đơn hàng, bỏ nhóm nước uống: đơn nào cũng có nước cho từng người (nhất là combo), trong khi khách
+    trong dữ liệu review gần như không nhắc tới nước, nên giữ lại sẽ làm lệch tỷ lệ.
+    counts: kết quả orders.group_counts đã tính sẵn (trang quản trị), để khỏi truy vấn lại."""
+    counts = orders.group_counts(user["user_id"]) if counts is None else counts
+    groups = {g: q for g, q in counts["groups"].items() if g not in IGNORED_ORDER_GROUPS}
+    n = sum(groups.values())
+    if n >= MIN_ORDER_ITEMS:
+        return {g: q / n for g, q in groups.items()}, SOURCE_ORDERS
+    chosen = chosen_groups(user)
+    if chosen:
+        return {g: 1 / len(chosen) for g in chosen}, SOURCE_SELF
+    return None, None
+
+
+def user_segment(user, counts=None):
+    """(tên cụm hoặc None, nguồn xếp cụm: "đơn hàng" / "tự chọn" / None).
+    Số món mỗi lần gọi lấy trung vị của dữ liệu (combo tách thành nhiều món nên số món trong đơn không so được
+    với số món khách nhắc trong review)."""
+    shares, source = user_taste(user, counts)
+    if shares is None:
+        return None, None
+    return predict_shares(load_model(), shares, None, user.get("channel")), source
 
 
 def user_offer(user, segment, behavior=None):
-    """(combo chính, ưu đãi riêng hoặc None) cho khách đã có nhóm: cỡ combo theo số người khách thường đặt,
-    ưu đãi theo việc còn đặt món trong 30 ngày và mức hài lòng."""
+    """(combo chính, ưu đãi riêng hoặc None) cho khách đã có nhóm; ưu đãi theo việc còn đặt món trong 30 ngày
+    và mức hài lòng."""
     b = behavior or orders.behavior(user["user_id"])
-    return combos.pick_for(segment, user.get("party_size")), retention_offer(b["output"], b["feedback"])
+    return combos.pick_for(segment), retention_offer(b["output"], b["feedback"])
 
 
 def cart():

@@ -91,7 +91,7 @@ def show_cart():
                 order_id = orders.place_order(user["user_id"], cart, [r["code"] for r in selected], {
                     "name": name, "phone": phone, "shipping_line": line, "shipping_commune": commune,
                     "shipping_province": province, "note": note, "payment_method": payment},
-                    segment=shared.user_segment(user)[0])  # lưu cụm lúc đặt để tạo combo tháng sau
+                    segment=shared.user_segment(user)[0])  # lưu cụm lúc đặt (thống kê đơn theo cụm)
                 for r in selected:
                     for key in (f"qty_{r['code']}", f"sel_{r['code']}"):
                         st.session_state.pop(key, None)

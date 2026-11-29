@@ -1,58 +1,38 @@
 item_id,group,category,name,price
-G01,Món chính,Gà giòn,Gà Giòn 1 miếng,35000
-G02,Món chính,Gà giòn,Gà Giòn 2 miếng,66000
-G03,Món chính,Gà giòn,Gà Giòn 3 miếng,99000
-G04,Món chính,Gà giòn,Gà Giòn 4 miếng,126000
-G06,Món chính,Gà giòn,Gà Giòn 6 miếng,188000
-G11,Món chính,Gà giòn,Gà Sốt Cay 1 miếng,35000
-G12,Món chính,Gà giòn,Gà Sốt Cay 2 miếng,70000
-G13,Món chính,Gà giòn,Gà Sốt Cay 4 miếng,136000
-G21,Món chính,Gà giòn,Gà Sốt Mật Ong 1 miếng,36000
-G22,Món chính,Gà giòn,Gà Sốt Mật Ong 2 miếng,72000
-G31,Món chính,Gà giòn,Cánh Gà Chiên Nước Mắm (3 cánh),45000
-G32,Món chính,Gà giòn,Gà Viên Popcorn vừa,35000
-M01,Món chính,Mì Ý,Mì Ý vừa,35000
-M02,Món chính,Mì Ý,Mì Ý lớn,45000
-M03,Món chính,Mì Ý,Mì Ý Sốt Cay vừa,40000
-M04,Món chính,Mì Ý,Mì Ý Sốt Cay lớn,50000
-M05,Món chính,Mì Ý,Mì Ý Sốt Kem Nấm,45000
-M06,Món chính,Mì Ý,Mì Ý Gà Giòn,55000
-C01,Món chính,Cơm,Cơm Gà Giòn,48000
-C02,Món chính,Cơm,Cơm Gà Sốt Cay,50000
-C03,Món chính,Cơm,Cơm Gà Mắm Tỏi,35000
-C04,Món chính,Cơm,Cơm Gà Sốt Mật Ong,50000
-C05,Món chính,Cơm,Cơm Gà Viên Popcorn,45000
-B01,Món chính,Burger,Burger Gà Giòn,35000
-B02,Món chính,Burger,Burger Tôm,40000
-B03,Món chính,Burger,Burger Bò Phô Mai,45000
-B04,Món chính,Burger,Burger Gà Sốt Cay,38000
-B05,Món chính,Burger,Burger Cá Phi Lê,39000
-B06,Món chính,Burger,Burger Gà Giòn Đôi,55000
-P01,Món thêm,Món thêm,Khoai tây chiên vừa,20000
-P02,Món thêm,Món thêm,Khoai tây chiên lớn,25000
-P03,Món thêm,Món thêm,Khoai tây lắc BBQ,25000
-P05,Món thêm,Món thêm,Súp bí đỏ,15000
-P06,Món thêm,Món thêm,Cơm trắng,2000
-P07,Món thêm,Món thêm,Mì Ý thêm,5000
-P10,Món thêm,Món thêm,Salad bắp cải,5000
-P11,Món thêm,Món thêm,Súp gà nấm,20000
-P12,Món thêm,Món thêm,Hành tây chiên giòn,20000
-T01,Món phụ,Món phụ,Bánh Xoài Đào,15000
-T02,Món phụ,Món phụ,Tropical Sundae,20000
-T03,Món phụ,Món phụ,Kem Sundae Dâu,15000
-T04,Món phụ,Món phụ,Kem Sundae Socola,15000
-T06,Món phụ,Món phụ,Kem Sữa Tươi,5000
-T08,Món phụ,Món phụ,Bánh Flan,12000
-T09,Món phụ,Món phụ,Kem Sundae Matcha,15000
-T10,Món phụ,Món phụ,Bánh Su Kem (3 cái),20000
-N01,Thức uống,Thức uống,Pepsi,12000
-N03,Thức uống,Thức uống,Mirinda,12000
-N04,Thức uống,Thức uống,7Up,12000
-N05,Thức uống,Thức uống,Trà Chanh Hạt Chia,20000
-N06,Thức uống,Thức uống,Nước ép xoài đào,20000
-N07,Thức uống,Thức uống,Cacao sữa đá,20000
-N09,Thức uống,Thức uống,Nước suối,6000
-N10,Thức uống,Thức uống,Mirinda lớn,17000
-N11,Thức uống,Thức uống,7Up lớn,17000
-N12,Thức uống,Thức uống,Trà Đào Cam Sả,25000
-N13,Thức uống,Thức uống,Trà Sữa Trân Châu,25000
+ga_ran,Món chính,Gà giòn,Gà Giòn,36000
+ga_ran_cay,Món chính,Gà giòn,Gà Giòn Cay,36000
+ga_xot_mam_toi,Món chính,Gà giòn,Gà Sốt Mắm Tỏi Cay,45000
+ga_tenders,Món chính,Gà giòn,Gà Phi Lê Tẩm Bột,45000
+ga_quay,Món chính,Gà giòn,Gà Quay Nguyên Đùi,75000
+xo_ga,Món chính,Gà giòn,Xô Gà Giòn 8 miếng,229000
+mi_y_xuc_xich,Món chính,Mì Ý,Mì Ý Xúc Xích,35000
+mi_y_ga_vien,Món chính,Mì Ý,Mì Ý Gà Viên,45000
+mi_y_ga_ran,Món chính,Mì Ý,Mì Ý Gà Giòn,59000
+com_ga_ran,Món chính,Cơm,Cơm Gà Giòn,48000
+com_ga_nanban,Món chính,Cơm,Cơm Gà Sốt Chua Ngọt,52000
+com_ga_quay,Món chính,Cơm,Cơm Gà Quay,55000
+com_zinger_gravy,Món chính,Cơm,Cơm Gà Cay Sốt Nâu,52000
+com_zinger_nanban,Món chính,Cơm,Cơm Gà Cay Sốt Chua Ngọt,55000
+com_ga_mam_toi,Món chính,Cơm,Cơm Gà Mắm Tỏi Cay,48000
+burger_ga_yo,Món chính,Burger,Burger Gà Sốt Mayo,35000
+burger_zinger,Món chính,Burger,Burger Gà Cay,55000
+burger_tom,Món chính,Burger,Burger Tôm,52000
+burger_ga_quay,Món chính,Burger,Burger Gà Quay,55000
+khoai_tay_chien,Món thêm,Món thêm,Khoai Tây Chiên,25000
+khoai_lac_pho_mai,Món thêm,Món thêm,Khoai Lắc Phô Mai,30000
+khoai_lac_bo_toi,Món thêm,Món thêm,Khoai Lắc Bơ Tỏi,30000
+khoai_tay_nghien,Món thêm,Món thêm,Khoai Tây Nghiền,20000
+ga_popcorn,Món thêm,Món thêm,Gà Viên Popcorn,42000
+ga_popcorn_pho_mai,Món thêm,Món thêm,Gà Viên Phô Mai,45000
+ga_popcorn_bo_toi,Món thêm,Món thêm,Gà Viên Bơ Tỏi,45000
+pho_mai_vien,Món thêm,Món thêm,Phô Mai Viên,35000
+bap_cai_tron,Món thêm,Món thêm,Bắp Cải Trộn,20000
+salad_xot_me,Món thêm,Món thêm,Salad Sốt Mè,30000
+salad_ga_vien,Món thêm,Món thêm,Salad Gà Viên,38000
+sup_rong_bien,Món thêm,Món thêm,Súp Rong Biển,20000
+banh_trung,Món phụ,Món phụ,Bánh Trứng Nướng,18000
+kem,Món phụ,Món phụ,Kem Ốc Quế,10000
+pepsi,Thức uống,Thức uống,Pepsi,15000
+pepsi_khong_duong,Thức uống,Thức uống,Pepsi Không Đường,15000
+seven_up,Thức uống,Thức uống,7Up,15000
+lipton,Thức uống,Thức uống,Trà Chanh,20000

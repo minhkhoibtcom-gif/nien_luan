@@ -6,11 +6,9 @@
   Khách hủy được đơn đang chờ xác nhận; admin chuyển trạng thái.
 - Đánh giá: 1-5 sao cho cả đơn (dịch vụ), hiện ngay sau khi đặt; bỏ qua thì đánh giá sau trong "Đơn hàng của tôi".
 
-Hai thuộc tính của mô hình được suy ra ở đây thay vì hỏi khách (thang 1–7 như khảo sát, None = bỏ qua khi xếp nhóm):
-- Thái độ: số sao đánh giá trung bình, đổi từ thang 1–5 sang 1–7 (1 + (sao - 1) x 1,5); chưa đánh giá -> None.
-- Ý định đặt tiếp: số đơn chưa hủy trong ACTIVE_DAYS ngày gần nhất: 0 đơn -> 3, 1 đơn -> 4,5, từ 2 đơn -> 6;
-  chưa đặt đơn nào -> None. Giả định của đề tài: còn đặt đều nghĩa là có ý định tiếp tục đặt.
-Ngoài ra Output (còn đặt trong 30 ngày) và Feedback (sao TB >= POSITIVE_STARS) dùng để chọn ưu đãi giữ chân khách.
+Khẩu vị của khách cho mô hình cụm: số phần mỗi nhóm món đã đặt (group_counts), từ các đơn chưa hủy.
+Output (còn đặt trong 30 ngày) và Feedback (sao TB >= POSITIVE_STARS) dùng để chọn ưu đãi giữ chân khách.
+Thái độ / Ý định đặt tiếp (thang 1–7) vẫn được tính để hiển thị ở trang quản trị.
 """
 import re
 from collections import defaultdict
@@ -20,7 +18,8 @@ import math
 
 from core import auth
 from core import combos
-from core.menu import load_menu
+from core.menu import MERGED_INTO, load_menu
+from core.segmentation import item_groups
 
 ACTIVE_DAYS = 30
 POSITIVE_STARS = 4
@@ -343,3 +342,37 @@ def behavior_all(today=None):
     result = defaultdict(lambda: _summarize(0, None, 0, None, 0))
     result.update({row[0]: _summarize(*row[1:]) for row in rows})
     return result
+
+
+# ---------- Khẩu vị: số phần mỗi nhóm món đã đặt ----------
+
+def _empty_taste():
+    return {"groups": {}, "orders": 0}
+
+
+def _group_counts(rows, groups):
+    """rows: (user_id, order_id, mã món, số lượng) -> {user_id: {"groups": {nhóm: số phần}, "orders": số đơn}}."""
+    groups_of, orders_of = defaultdict(lambda: defaultdict(int)), defaultdict(set)
+    for user_id, order_id, code, qty in rows:
+        group = groups.get(MERGED_INTO.get(code, code))
+        if group:
+            groups_of[user_id][group] += int(qty)
+            orders_of[user_id].add(order_id)
+    return {u: {"groups": dict(g), "orders": len(orders_of[u])} for u, g in groups_of.items()}
+
+
+def group_counts(user_id):
+    """{"groups": {nhóm món: số phần}, "orders": số đơn} của khách (đơn chưa hủy; mã cũ quy đổi qua MERGED_INTO)."""
+    with auth.connect() as conn:
+        rows = conn.execute("SELECT o.user_id, o.order_id, i.code, i.quantity FROM orders o JOIN order_items i "
+                            "ON i.order_id = o.order_id WHERE o.user_id = ? AND o.status <> 'cancelled'",
+                            (user_id,)).fetchall()
+    return _group_counts(rows, item_groups()).get(user_id, _empty_taste())
+
+
+def group_counts_all():
+    """group_counts() của mọi khách trong 1 truy vấn: {user_id: {"groups": ..., "orders": ...}}."""
+    with auth.connect() as conn:
+        rows = conn.execute("SELECT o.user_id, o.order_id, i.code, i.quantity FROM orders o JOIN order_items i "
+                            "ON i.order_id = o.order_id WHERE o.status <> 'cancelled'").fetchall()
+    return defaultdict(_empty_taste, _group_counts(rows, item_groups()))

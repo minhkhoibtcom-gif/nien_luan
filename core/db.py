@@ -58,13 +58,15 @@ CREATE TABLE IF NOT EXISTS users (
     address_line     TEXT,
     address_commune  TEXT,
     address_province TEXT,
-    -- Thông tin khách tự khai cho mô hình phân khúc (giá trị giống segmentation.CATEGORY_ORDER), NULL = bỏ trống
+    -- Thông tin tự khai của mô hình Gen Z cũ (không còn dùng để xếp cụm), NULL = bỏ trống
     age              INTEGER,
     income           TEXT,     -- nhóm thu nhập: Dưới 10 triệu, 10–20 triệu, ...
     gender           TEXT,
     marital_status   TEXT,
     education        TEXT,
     party_size       INTEGER,  -- thường đặt cho mấy người: chỉ để chọn cỡ combo, không đưa vào mô hình
+    taste_groups     TEXT,     -- nhóm món khách tự chọn "hay gọi" (segmentation.GROUPS, cách nhau dấu phẩy)
+    channel          TEXT,     -- kênh mua khách tự chọn: dine_in / takeout / delivery
     -- Cột của dataset cũ (Ấn Độ), không còn dùng, giữ để không phải xóa cột trên database đang chạy
     family_size      INTEGER,
     occupation       TEXT,
@@ -144,7 +146,8 @@ CREATE TABLE IF NOT EXISTS combo_items (
     PRIMARY KEY (combo_id, item_id)
 );
 """
-NEW_USER_COLUMNS = {"income": "TEXT", "party_size": "INTEGER"}  # thêm khi chuyển sang dataset Gen Z Việt Nam
+NEW_USER_COLUMNS = {"income": "TEXT", "party_size": "INTEGER",  # thêm khi chuyển sang dataset Gen Z Việt Nam
+                    "taste_groups": "TEXT", "channel": "TEXT"}  # thêm khi chuyển sang cụm khẩu vị
 
 
 # ---------- Dòng kết quả: đọc theo tên cột hoặc vị trí ----------

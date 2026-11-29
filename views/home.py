@@ -5,12 +5,12 @@ from core import combos
 from core import shared
 from core import ui
 from core.menu import GROUP_ICON
+from core.segmentation import SEGMENT_ORDER
 
 PAGES = shared.PAGES
 user = shared.current_user()
 menu = shared.menu()
-shown, combo_month = combos.displayed()
-today = combos.day_type()
+shown, combo_week = combos.displayed()
 
 # ---------- Banner ----------
 with st.container(key="hero"):
@@ -24,7 +24,7 @@ with st.container(key="hero"):
                 st.switch_page(PAGES["register"])
             b2.page_link(PAGES["login"], label="Đăng nhập", icon=":material/login:")
         else:
-            if b1.button("Cập nhật thông tin", type="primary", width="stretch"):
+            if b1.button("Món bạn hay gọi", type="primary", width="stretch"):
                 st.switch_page(PAGES["account"])
             if shared.is_admin(user):
                 b2.page_link(PAGES["admin"], label="Vào trang quản trị", icon=":material/monitoring:")
@@ -48,30 +48,24 @@ if user is None or not shared.is_admin(user):
             c1, c2 = st.columns([5, 1.4], vertical_alignment="center")
             if user is None:
                 c1.markdown("**Nhận combo khuyến mãi dành riêng cho bạn**  \n"
-                            "Đăng ký tài khoản và điền vài thông tin (tuổi, thu nhập...), "
-                            "chúng tôi sẽ gợi ý combo hợp với bạn.")
+                            "Đăng ký tài khoản rồi đặt món hoặc chọn món bạn hay gọi, "
+                            "chúng tôi sẽ gợi ý combo hợp khẩu vị của bạn.")
                 if c2.button("Đăng ký", key="cta_register", type="primary", width="stretch"):
                     st.switch_page(PAGES["register"])
             else:
                 c1.markdown("**Nhận combo khuyến mãi dành riêng cho bạn**  \n"
-                            "Điền tuổi hoặc thu nhập (và các thông tin khác nếu muốn) "
-                            "trong trang Tài khoản để nhận gợi ý.")
-                if c2.button("Điền thông tin", key="cta_profile", type="primary", width="stretch"):
+                            "Chọn món bạn hay gọi trong trang Tài khoản (không bắt buộc); sau vài món đã đặt, "
+                            "hệ thống tự gợi ý theo đơn hàng của bạn.")
+                if c2.button("Chọn món", key="cta_profile", type="primary", width="stretch"):
                     st.switch_page(PAGES["account"])
 
-# ---------- Combo khuyến mãi ----------
-ui.section_title("Combo khuyến mãi" + (f" tháng {combos.month_label(combo_month)}" if combo_month else ""))
-if combo_month is None:  # chưa có combo tháng nào được duyệt: combo mặc định, áp dụng mọi ngày
-    ui.combo_cards(shown, menu, key_prefix="combo", on_add=shared.add_to_cart)
-else:
-    # Tab của loại ngày hôm nay đứng trước; tab còn lại vẫn xem được nhưng nút đặt bị khóa
-    # Combo ngày thường áp dụng mọi ngày; cuối tuần thì cả hai loại đều đặt được (tab cuối tuần đứng trước)
-    order = ["weekend", "weekday"] if today == "weekend" else ["weekday", "weekend"]
-    labels = [combos.DAY_LABEL[d] + (" · đang áp dụng" if d == "weekday" or today == "weekend" else "")
-              for d in order]
-    for dtype, tab in zip(order, st.tabs(labels)):
+# ---------- Combo khuyến mãi (combo tuần của các cụm) ----------
+ui.section_title("Combo khuyến mãi" + (f" {combos.week_label(combo_week)}" if combo_week else ""))
+segments = [s for s in SEGMENT_ORDER if any(c.segment == s for c in shown)]
+if segments:
+    for segment, tab in zip(segments, st.tabs([f"{combos.ICON.get(s, '')} {s}" for s in segments])):
         with tab:
-            ui.combo_cards([c for c in shown if c.day_type == dtype], menu, key_prefix=f"combo_{dtype}",
+            ui.combo_cards([c for c in shown if c.segment == segment], menu, key_prefix=f"combo_{segment}",
                            on_add=shared.add_to_cart)
 
 # ---------- Thực đơn theo nhóm món ----------

@@ -24,7 +24,7 @@ with right:
         if submitted:
             try:
                 shared.login_user(auth.register(name, email, password, confirm, phone))
-                shared.flash("success", "Đăng ký thành công! Hãy điền thêm vài thông tin để nhận gợi ý combo.")
+                shared.flash("success", "Đăng ký thành công! Chọn món bạn hay gọi để nhận gợi ý combo (không bắt buộc).")
                 st.switch_page(PAGES["account"])
             except auth.AuthError as e:
                 st.error(str(e))
