@@ -7,7 +7,7 @@ từ đơn hàng, nên script tạo đơn hàng sao cho suy ra gần đúng đi�
 - Mọi đơn đã Hoàn tất và được đánh giá số sao gần nhất với Thái độ (sao = 1 + (Thái độ - 1) / 1,5).
 Mỗi đơn là combo gợi ý cho cụm của người đó (cỡ theo số người thường đặt).
 
-Ghi vào database app đang dùng (Supabase nếu .streamlit/secrets.toml có mục [postgres], ngược lại users.db).
+Ghi vào database PostgreSQL (Supabase) cấu hình trong mục [postgres] của .streamlit/secrets.toml.
 Email dạng khach001@test.local, cùng mật khẩu TEST_PASSWORD bên dưới.
 
     python scripts/seed_test_accounts.py            # tạo 100 tài khoản (bỏ qua email đã có)

@@ -1,5 +1,5 @@
 """Tài khoản người dùng của app: đăng ký, đăng nhập, hồ sơ.
-Lưu trong database của db.py: SQLite users.db trên máy (không đưa lên git) hoặc PostgreSQL khi có cấu hình.
+Lưu trong database PostgreSQL (Supabase) của db.py.
 
 Quy tắc giống web bán sữa La Che Fresca:
 - Mật khẩu 8-72 ký tự, băm bằng scrypt (thư viện chuẩn Python), không lưu mật khẩu gốc.

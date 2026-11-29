@@ -13,10 +13,9 @@ nien_luan/
 ├── core/           # nghiệp vụ: db, auth, orders, combos, menu, segmentation, ui, shared
 ├── data/           # genz_vn.xlsx, menu.csv (57 món), simulated_orders.csv (10.000 đơn mô phỏng)
 ├── assets/         # logo, ảnh món (assets/products/<mã món>.jpg)
-├── scripts/        # mô phỏng đơn, tạo tài khoản test, chuyển dữ liệu sang PostgreSQL, xuất mô hình
+├── scripts/        # mô phỏng đơn, tạo tài khoản test, xuất mô hình
 ├── analysis/       # notebook K-Prototypes, chọn K, so sánh thuật toán, kết quả và biểu đồ
-├── docs/           # cach_he_thong_hoat_dong.docx, ly_do_chon_K.docx
-└── archive/        # phiên bản cũ, không còn dùng
+└── docs/           # bao_cao_nien_luan.docx (báo cáo niên luận)
 ```
 
 Script trong `scripts/` và `analysis/` chạy từ thư mục gốc, ví dụ `venv\Scripts\python scripts\simulate_orders.py`.
@@ -32,13 +31,13 @@ pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-**Database:** dùng PostgreSQL (Supabase) khi có `DATABASE_URL` hoặc mục `[postgres] url` trong `.streamlit/secrets.toml` (trên Cloud: Settings → Secrets). Không có thì dùng SQLite `users.db`. Tài khoản admin tạo sẵn lần đầu chạy theo mục `[admin]` trong Secrets.
+**Database:** dùng PostgreSQL (Supabase) khi có `DATABASE_URL` hoặc mục `[postgres] url` trong `.streamlit/secrets.toml` (trên Cloud: Settings → Secrets). Bắt buộc phải có, thiếu thì app báo lỗi khi khởi động. Tài khoản admin tạo sẵn lần đầu chạy theo mục `[admin]` trong Secrets.
 
 ## Dữ liệu và mô hình
 
 - **Thuộc tính số:** Tuổi (Q27) và Thu nhập (Q29) lấy giá trị giữa nhóm; Thái độ = trung bình Q19–Q21, Ý định đặt tiếp = trung bình Q22–Q25 (thang 1–7).
 - **Thuộc tính phân loại:** Giới tính, Hôn nhân, Học vấn.
-- **K = 3** (xem `analysis/thu_nghiem_vn/` và `docs/ly_do_chon_K.docx`): Sinh viên thu nhập thấp (132), Người đi làm thu nhập khá (155), Khách trung thành (74).
+- **K = 3** (xem `analysis/thu_nghiem_vn/` và Chương 4 của `docs/bao_cao_nien_luan.docx`): Sinh viên thu nhập thấp (132), Người đi làm thu nhập khá (155), Khách trung thành (74).
 
 **Xếp nhóm khách trên web:** khách tự điền tuổi, thu nhập, giới tính, hôn nhân, học vấn (đều không bắt buộc, cần ít nhất tuổi hoặc thu nhập). Thái độ suy ra từ sao đánh giá trung bình, Ý định đặt tiếp suy ra từ số đơn trong 30 ngày. Thông tin nào chưa có thì bỏ qua khi tính khoảng cách.
 

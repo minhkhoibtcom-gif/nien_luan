@@ -43,9 +43,6 @@ if user is None or not shared.is_admin(user):
     segment = shared.user_segment(user)[0] if user else None
     if segment:
         combo, extra = shared.user_offer(user, segment)
-        ui.soft_note(f"<b>Combo gợi ý cho bạn hôm nay: {ui.esc(combo.name)}</b> (viền vàng)<br>"
-                     f"<span style='font-size:.9rem'>Bạn thuộc nhóm khách hàng <b>{ui.esc(segment)}</b>. "
-                     f"Combo ngày thường đặt được mọi ngày; combo cuối tuần chỉ đặt được Thứ 7–CN.</span>")
         ui.combo_cards(combos.for_segment(segment), menu, highlight=combo.combo_id if combo else None,
                        extra_offer=extra, key_prefix="foryou", on_add=shared.add_to_cart)
     else:

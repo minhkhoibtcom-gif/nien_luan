@@ -239,7 +239,7 @@ def all_orders(status="all", query=""):
     query = query.strip()
     if query:
         digits = re.sub(r"\D", "", query.upper().removeprefix("DH"))
-        # LOWER: LIKE của PostgreSQL phân biệt hoa thường, của SQLite thì không
+        # LOWER: LIKE của PostgreSQL phân biệt hoa thường
         sql += " AND (LOWER(o.name) LIKE LOWER(?) OR o.phone LIKE ?" + (" OR o.order_id = ?" if digits else "") + ")"
         params += [f"%{query}%", f"%{query}%"] + ([int(digits)] if digits else [])
     sql += " ORDER BY o.created_at DESC, o.order_id DESC"
