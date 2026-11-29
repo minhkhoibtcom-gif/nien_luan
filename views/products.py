@@ -28,7 +28,7 @@ def plain(text):
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
 
 
-ui.hero("Sản phẩm", "Toàn bộ món của FASTBITE. Chọn danh mục hoặc tìm theo tên món.")
+ui.hero("Sản phẩm")
 st.write("")
 
 current = st.query_params.get("danh-muc", ALL)

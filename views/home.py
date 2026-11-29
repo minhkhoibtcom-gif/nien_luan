@@ -17,9 +17,7 @@ with st.container(key="hero"):
     left, right = st.columns([7, 5], vertical_alignment="center")
     with left:
         ui.html_block('<span class="lcf-badge">Gà giòn · Mì Ý · Burger · Giao nhanh</span>'
-                      '<h1>Đồ ăn nhanh nóng hổi,<br>combo hợp túi tiền cho mọi nhà</h1>'
-                      '<p class="lcf-lead">Cho chúng tôi biết đôi chút về bạn (tuổi, thu nhập...), '
-                      'FASTBITE sẽ gợi ý combo khuyến mãi hợp với bạn nhất.</p>')
+                      '<h1>Đồ ăn nhanh nóng hổi,<br>combo hợp túi tiền cho mọi nhà</h1>')
         b1, b2, _ = st.columns([1.3, 1.3, 2])
         if user is None:
             if b1.button("Đăng ký ngay", type="primary", width="stretch"):
