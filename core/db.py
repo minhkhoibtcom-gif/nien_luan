@@ -34,7 +34,12 @@ def _postgres_url():
 
 
 POSTGRES_URL = _postgres_url()
-BACKEND = "postgres" if POSTGRES_URL else "sqlite"
+# TẠM THỜI tắt chế độ SQLite để kiểm tra app có thật sự chạy Supabase không.
+# Khôi phục: bỏ dấu # ở dòng dưới và xóa 3 dòng "if not POSTGRES_URL ... BACKEND = "postgres"".
+# BACKEND = "postgres" if POSTGRES_URL else "sqlite"
+if not POSTGRES_URL:
+    raise RuntimeError("Không tìm thấy DATABASE_URL / [postgres] url: chế độ SQLite đang bị tắt tạm thời.")
+BACKEND = "postgres"
 
 if BACKEND == "postgres":
     import psycopg
