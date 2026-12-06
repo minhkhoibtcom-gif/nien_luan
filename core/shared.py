@@ -152,7 +152,26 @@ def user_offer(user, segment, behavior=None):
 
 
 def cart():
+    """Giỏ hàng của phiên. Khách đã đăng nhập: lần đầu trong phiên nạp giỏ đã lưu trong database (nên tải lại trang
+    hay đăng nhập máy khác vẫn còn); mọi thay đổi được ghi lại bởi save_cart() ở cuối mỗi lần chạy (app.py)."""
+    user_id = st.session_state.get("user_id")
+    if user_id and st.session_state.get("_cart_owner") != user_id:
+        saved = auth.load_cart(user_id)
+        st.session_state["cart"] = saved
+        st.session_state["_cart_owner"] = user_id
+        st.session_state["_cart_saved"] = dict(saved)
     return st.session_state.setdefault("cart", {})
+
+
+def save_cart():
+    """Ghi giỏ hàng vào database nếu khác lần lưu trước (chỉ khi đã đăng nhập)."""
+    user_id = st.session_state.get("user_id")
+    if not user_id or st.session_state.get("_cart_owner") != user_id:
+        return
+    current = dict(st.session_state.get("cart", {}))
+    if current != st.session_state.get("_cart_saved"):
+        auth.save_cart(user_id, current)
+        st.session_state["_cart_saved"] = current
 
 
 def add_to_cart(code, label):

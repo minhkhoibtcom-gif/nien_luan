@@ -28,7 +28,7 @@ from core import combos
 from core import db
 from core import orders
 from core.menu import load_menu
-from core.segmentation import CHANNELS, DATA_DIR, SELECTABLE_GROUPS, trained
+from core.segmentation import CHANNELS, DATA_DIR, SELECTABLE_GROUPS, read_table, trained
 
 DOMAIN = "test.local"
 TEST_PASSWORD = "Test@12345"
@@ -46,7 +46,7 @@ def create(n):
     rng = random.Random(SEED)
     model = trained()
     menu_ids = set(load_menu()["item_id"])
-    reviews = pd.read_csv(DATA_DIR / "review_items.csv", encoding="utf-8-sig")
+    reviews = read_table(DATA_DIR / "review_items.csv")
     stars = reviews.groupby("reviewer_hash")["stars"].mean()
     liked = reviews[(reviews["weight"] >= 0) & reviews["item_id"].isin(menu_ids)]
     items_of = liked.groupby("reviewer_hash")["item_id"].apply(list)

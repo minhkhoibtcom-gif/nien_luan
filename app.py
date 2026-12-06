@@ -77,3 +77,5 @@ if navbar is not None:
 if not auth_page:
     ui.footer(about="Đồ án niên luận: phân khúc khách hàng đặt đồ ăn online bằng K-Prototypes, "
               "gợi ý combo khuyến mãi cho từng nhóm khách.")
+
+shared.save_cart()  # giỏ hàng thay đổi trong lần chạy này thì ghi vào database

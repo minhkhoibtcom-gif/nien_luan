@@ -92,9 +92,16 @@ class TasteModel:
     n_mon_median: float
 
 
+def read_table(path):
+    """Đọc CSV, tự nhận dấu phân cách "," hoặc ";" (file mở rồi lưu lại bằng Excel tiếng Việt thường đổi sang ";")."""
+    with open(path, encoding="utf-8-sig") as fh:
+        header = fh.readline()
+    return pd.read_csv(path, sep=";" if header.count(";") > header.count(",") else ",", encoding="utf-8-sig")
+
+
 def load_tags(path=DATA_DIR / "item_vectors.csv"):
     """Tag của từng món: DataFrame index = item_id, cột = tag (0/1)."""
-    return pd.read_csv(path, sep=";", encoding="utf-8-sig").set_index("item_id").astype(float)
+    return read_table(path).set_index("item_id").astype(float)
 
 
 def item_groups(menu=None, tags=None):
@@ -157,13 +164,13 @@ def _name_clusters(centroids_scaled):
 def train(data_dir=DATA_DIR):
     tags = load_tags(data_dir / "item_vectors.csv")
     groups = item_groups(tags=tags)
-    reviews = pd.read_csv(data_dir / "review_items.csv", encoding="utf-8-sig")
+    reviews = read_table(data_dir / "review_items.csv")
     pos = reviews[reviews["weight"] >= 0]
     counts = pos.groupby("reviewer_hash").size()
     pos = pos[pos["reviewer_hash"].isin(counts[counts >= MIN_MENTIONS].index)]
     feat = _features(pos, groups)
 
-    ch = pd.read_csv(data_dir / "customers.csv", encoding="utf-8-sig").set_index("reviewer_hash")
+    ch = read_table(data_dir / "customers.csv").set_index("reviewer_hash")
     ch = ch.reindex(feat.index)[[f"share_{c}" for c in CHANNELS]]
     feat["kenh"] = np.where(ch.isna().all(axis=1), "khong_ro",
                             ch.fillna(-1).idxmax(axis=1).str.replace("share_", "", regex=False))

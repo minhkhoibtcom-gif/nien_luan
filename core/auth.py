@@ -10,6 +10,7 @@ Quy tắc giống web bán sữa La Che Fresca:
 Các thông tin hồ sơ (địa chỉ, thông tin cho mô hình phân khúc, số người thường đặt) đều không bắt buộc.
 """
 import hashlib
+import json
 import hmac
 import os
 import re
@@ -115,6 +116,23 @@ def login(email, password):
                 conn.execute("UPDATE users SET failed_attempts = ? WHERE user_id = ?",
                              (attempts, user["user_id"]))
     raise AuthError("Email hoặc mật khẩu không chính xác!")
+
+
+def load_cart(user_id):
+    """Giỏ hàng đã lưu của khách: {mã: số lượng} (rỗng nếu chưa có hoặc dữ liệu hỏng)."""
+    with _connect() as conn:
+        row = conn.execute("SELECT cart FROM users WHERE user_id = ?", (user_id,)).fetchone()
+    try:
+        data = json.loads(row["cart"]) if row and row["cart"] else {}
+        return {str(k): int(v) for k, v in data.items() if int(v) > 0}
+    except (ValueError, TypeError, AttributeError):
+        return {}
+
+
+def save_cart(user_id, cart):
+    with _connect() as conn:
+        conn.execute("UPDATE users SET cart = ? WHERE user_id = ?",
+                     (json.dumps(cart, ensure_ascii=False) if cart else None, user_id))
 
 
 def get_user(user_id):

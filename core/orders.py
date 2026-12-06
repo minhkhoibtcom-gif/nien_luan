@@ -1,6 +1,7 @@
 """Giỏ hàng, đặt hàng, trạng thái đơn và đánh giá (luồng giống web bán sữa La Che Fresca, bỏ phần tồn kho / HSD).
 
 - Giỏ hàng nằm trong st.session_state["cart"]: {mã món hoặc mã combo: số lượng}; phải đăng nhập mới thêm được.
+  Giỏ được lưu theo tài khoản trong cột users.cart (shared.cart / shared.save_cart), nên tải lại trang vẫn còn.
 - Đặt hàng: chỉ đặt các món được chọn; giá lấy lại từ thực đơn lúc đặt (không tin giá ở giao diện).
 - Trạng thái: pending (Chờ xác nhận) -> shipping (Đang giao) -> completed (Hoàn tất); pending/shipping -> cancelled.
   Khách hủy được đơn đang chờ xác nhận; admin chuyển trạng thái.

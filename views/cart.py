@@ -96,6 +96,7 @@ def show_cart():
                     for key in (f"qty_{r['code']}", f"sel_{r['code']}"):
                         st.session_state.pop(key, None)
                 st.session_state["rate_order"] = order_id  # app.py mở box đánh giá ở lần chạy sau
+                shared.save_cart()  # món đã đặt được bỏ khỏi giỏ
                 shared.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {orders.order_code(order_id)}")
                 st.switch_page(shared.PAGES["account"])
             except orders.OrderError as e:

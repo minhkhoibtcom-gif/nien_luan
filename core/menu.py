@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from core.segmentation import read_table
+
 ROOT = Path(__file__).resolve().parent.parent  # thư mục gốc của dự án
 MENU_FILE = ROOT / "data" / "menu.csv"
 IMAGE_DIR = ROOT / "assets" / "products"
@@ -71,7 +73,7 @@ RETENTION_OFFERS = {
 
 
 def load_menu(path=MENU_FILE):
-    return pd.read_csv(path)
+    return read_table(path)  # nhận cả CSV dùng dấu ; (lưu lại bằng Excel)
 
 
 def current_items(items, menu):
