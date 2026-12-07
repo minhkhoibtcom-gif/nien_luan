@@ -1,6 +1,6 @@
 # Phân khúc khách hàng đặt đồ ăn online
 
-Phân khúc khách hàng theo **khẩu vị** bằng **K-Prototypes** (K = 6) trên dữ liệu review món ăn của một chuỗi gà rán (món được nhắc trong review Google Maps, gắn tag món). Web demo bằng Streamlit, đóng vai cửa hàng đồ ăn nhanh giả định **FASTBITE**: mỗi tuần random combo theo tag yêu thích của từng cụm.
+Phân khúc khách hàng theo **khẩu vị** bằng **K-Means** (K = 7) trên dữ liệu review món ăn của một chuỗi gà rán (món được nhắc trong review Google Maps, gắn tag món). Web demo bằng Streamlit, đóng vai cửa hàng đồ ăn nhanh giả định **FASTBITE**: mỗi tuần random combo theo tag yêu thích của từng cụm.
 
 Phiên bản trước phân cụm trên khảo sát **Gen Z Việt Nam** (K = 3); code còn ở `core/segmentation_genz.py` và `analysis/` cho báo cáo.
 
@@ -16,7 +16,7 @@ nien_luan/
 ├── data/           # menu.csv (37 món), taste/ (review_items, item_vectors, customers), genz_vn.xlsx (bản cũ)
 ├── assets/         # logo, ảnh món (assets/products/<mã món>.jpg)
 ├── scripts/        # tạo tài khoản test, xuất mô hình Gen Z cũ
-├── analysis/       # notebook K-Prototypes, chọn K, so sánh thuật toán, kết quả và biểu đồ
+├── analysis/       # phân tích: so sánh K-Means / K-Prototypes (cụm khẩu vị), notebook Gen Z cũ, biểu đồ
 └── docs/           # bao_cao_nien_luan.docx (báo cáo niên luận)
 ```
 
@@ -39,15 +39,16 @@ python -m streamlit run app.py
 
 - **Dữ liệu** (`data/taste/`): mỗi dòng của `review_items.csv` là một món được nhắc trong một review, kèm trọng số khen chê; `item_vectors.csv` là tag của 37 món (loại, nhân, vị, hình thức, mức giá); `customers.csv` là kênh mua của khách.
 - **Đặc trưng:** chỉ dùng món nhắc trong review không chê. Món gom thành 9 nhóm (gà truyền thống, gà cay, burger, cơm, mì Ý, ăn kèm, tráng miệng, nước, combo). Cột số = tỷ lệ % từng nhóm + số món; cột phân loại = nhóm món đi kèm chính và kênh mua.
-- **K = 6** trên 206 khách có từ 2 lượt nhắc món: Hội Hảo Ngọt (64, gà + tráng miệng), Hội Khoai Giòn (51, gà + món ăn kèm), Hội Mê Cay (35, gà cay), Hội Mì Ý (20), Hội Ăn Thả Ga (19, gọi nhiều món mỗi lần), Hội Burger (17).
-- **Tag yêu thích của cụm:** tag có điểm trung bình trong cụm ≥ 1,3 lần mức chung (bỏ tag hình thức và giá), vd Hội Mê Cay: vị cay, gà; Hội Hảo Ngọt: tráng miệng, sốt ngọt.
+- **Thuật toán:** K-Means, 2 thuộc tính phân loại đổi sang one-hot. Chọn thay K-Prototypes (K = 6) sau khi so sánh: Silhouette 0,500 so với 0,427, độ ổn định 0,83 so với 0,52 (bảng và biểu đồ trong `analysis/so_sanh_kmeans_kprototypes/`).
+- **K = 7** trên 206 khách có từ 2 lượt nhắc món: Hội Khoai Giòn (51, gà + món ăn kèm), Hội Hảo Ngọt (37, gà + tráng miệng), Hội Mê Cay (35, gà cay), Hội Gà Rán Chính Hiệu (28, gần như chỉ gọi gà rán), Hội Ăn Thả Ga (20, gọi nhiều món mỗi lần), Hội Mì Ý (18), Hội Burger (17).
+- **Tag yêu thích của cụm:** tag có điểm trung bình trong cụm ≥ 1,3 lần mức chung (bỏ tag hình thức, giá và nước uống), vd Hội Mê Cay: vị cay, gà; Hội Hảo Ngọt: tráng miệng, sốt ngọt.
 
 **Xếp nhóm khách trên web:** từ 2 phần món đã đặt thì tính theo đơn hàng; chưa đủ thì theo các nhóm món khách tự chọn trong trang Tài khoản (không bắt buộc, bỏ trống thì chưa có gợi ý riêng).
 
 ## Chức năng chính
 
 - **Khách hàng:** đăng ký/đăng nhập (giữ đăng nhập 7 ngày bằng cookie), xem món, giỏ hàng, đặt hàng (COD hoặc chuyển khoản), đánh giá 1–5 sao, hủy đơn chờ xác nhận, combo và ưu đãi gợi ý theo nhóm.
-- **Combo theo tuần:** mỗi cụm 2 combo (1 người, 2 người) random từ món hợp khẩu vị cụm, có ít nhất 2 tag yêu thích. Giá bằng giá lẻ giảm 10%, làm tròn xuống đuôi 5.000₫ hoặc 9.000₫. Admin duyệt hoặc random lại; chưa từng duyệt thì dùng 12 combo mặc định.
+- **Combo theo tuần:** mỗi cụm 2 combo (1 người, 2 người) random từ món hợp khẩu vị cụm, có ít nhất 2 tag yêu thích. Giá bằng giá lẻ giảm 10%, làm tròn xuống đuôi 5.000₫ hoặc 9.000₫. Admin duyệt hoặc random lại; chưa từng duyệt thì dùng 14 combo mặc định.
 - **Ưu đãi theo trạng thái khách:** dựa trên việc khách còn đặt trong 30 ngày hay không và sao trung bình, gồm voucher 20k, 30k hoặc 50k.
 - **Quản trị:** quản lý đơn hàng, duyệt combo tuần, tạo thử khách mới, tổng quan các cụm, danh sách khách hàng và tài khoản (tải CSV).
 
@@ -56,6 +57,7 @@ python -m streamlit run app.py
 | Khách hay gọi | Cụm |
 |---|---|
 | Gà rán truyền thống, Tráng miệng | Hội Hảo Ngọt |
+| Gà rán truyền thống | Hội Gà Rán Chính Hiệu |
 | Gà rán truyền thống, Khoai, gà viên, salad (ăn kèm) | Hội Khoai Giòn |
 | Gà cay | Hội Mê Cay |
 | Gà rán truyền thống, Mì Ý | Hội Mì Ý |

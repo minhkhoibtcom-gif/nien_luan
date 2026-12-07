@@ -28,7 +28,7 @@ FAV_WEIGHT = 3         # trọng số chọn món = 1 + FAV_WEIGHT x số tag y�
 MAX_TRIES = 200
 DEFAULT_SEED = 2026
 DAY_SHORT = {"weekday": "Mọi ngày", "weekend": "Thứ 7–CN", "all": "Mọi ngày"}
-ICON = {"Hội Hảo Ngọt": "🍨", "Hội Khoai Giòn": "🍟", "Hội Mê Cay": "🌶️", "Hội Mì Ý": "🍝", "Hội Burger": "🍔",
+ICON = {"Hội Hảo Ngọt": "🍨", "Hội Gà Rán Chính Hiệu": "🍗", "Hội Khoai Giòn": "🍟", "Hội Mê Cay": "🌶️", "Hội Mì Ý": "🍝", "Hội Burger": "🍔",
         "Hội Ăn Thả Ga": "🍱"}
 
 

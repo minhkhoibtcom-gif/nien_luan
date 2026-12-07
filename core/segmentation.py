@@ -1,4 +1,4 @@
-"""Phân khúc khách hàng theo khẩu vị (6 cụm) và tag yêu thích của từng cụm.
+"""Phân khúc khách hàng theo khẩu vị (7 cụm, K-Means) và tag yêu thích của từng cụm.
 
 Dữ liệu (data/taste/, lấy từ bước trích xuất review Google Maps của một chuỗi gà rán):
 - review_items.csv: mỗi dòng là một món được nhắc trong một review, kèm weight khen chê (-1..2).
@@ -9,10 +9,13 @@ Cách xây dựng (thử nghiệm ở bước chọn cách chia dễ gợi ý m�
 - Chỉ dùng món nhắc trong review KHÔNG chê (weight >= 0): món bị chê không nên dùng để gợi ý; khen chê là chuyện
   riêng, xử lý bằng ưu đãi giữ chân.
 - Gom món thành 9 nhóm (GROUPS). Mỗi khách (có ít nhất 2 lượt nhắc) có tỷ lệ % từng nhóm + số món.
-- K-Prototypes, K = 6: cột số = tỷ lệ 9 nhóm + số món (chuẩn hóa z-score, cắt ±4); cột phân loại = nhóm món đi kèm
-  chính (nhóm nhiều nhất, không tính gà truyền thống) và kênh mua. Chạy 10 hạt giống, giữ kết quả cost nhỏ nhất.
-- Tên cụm đặt theo món đặc trưng (Hội Hảo Ngọt = gà + tráng miệng, Hội Khoai Giòn = gà + món ăn kèm,
-  Hội Mê Cay = gà cay, Hội Mì Ý, Hội Burger, Hội Ăn Thả Ga = gọi nhiều món mỗi lần).
+- K-Means, K = 7: cột số = tỷ lệ 9 nhóm + số món (chuẩn hóa z-score, cắt ±4); thêm 2 thuộc tính phân loại đổi sang
+  one-hot (0/1): nhóm món đi kèm chính (nhóm nhiều nhất, không tính gà truyền thống) và kênh mua. Chạy 10 hạt giống
+  (mỗi hạt giống 5 lần khởi tạo), giữ kết quả inertia nhỏ nhất.
+  Chọn K-Means K = 7 thay cho K-Prototypes K = 6 sau khi so sánh (analysis/so_sanh_kmeans_kprototypes/): Silhouette
+  0,500 so với 0,427, độ ổn định 0,83 so với 0,52; K-Means giữ đủ 6 cụm cũ và tách thêm nhóm chỉ gọi gà rán.
+- Tên cụm đặt theo món đặc trưng (Hội Hảo Ngọt = gà + tráng miệng, Hội Gà Rán Chính Hiệu = chỉ gọi gà rán,
+  Hội Khoai Giòn = gà + món ăn kèm, Hội Mê Cay = gà cay, Hội Mì Ý, Hội Burger, Hội Ăn Thả Ga = gọi nhiều món).
 - Tag yêu thích của cụm: tag có điểm trung bình trong cụm cao hơn hẳn mức chung (FAV_LIFT lần), dùng để random combo.
 """
 from dataclasses import dataclass
@@ -21,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from kmodes.kprototypes import KPrototypes
+from sklearn.cluster import KMeans
 from scipy.optimize import linear_sum_assignment
 from sklearn.preprocessing import StandardScaler
 
@@ -29,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data" / "taste"
 MENU_FILE = ROOT / "data" / "menu.csv"
 
-K = 6
+K = 7
 SEEDS = range(10)
 N_INIT = 5
 MIN_MENTIONS = 2
@@ -37,7 +40,7 @@ CLIP = 4.0
 FAV_LIFT = 1.3       # tag yêu thích: điểm của cụm >= 1,3 lần mức chung
 FAV_MIN = 0.10       # ... và điểm trung bình trong cụm >= 0,10
 FAV_MAX = 4
-FAV_SKIP = ("hinh_thuc:", "gia:")  # gần như món nào cũng có, không phân biệt được cụm
+FAV_SKIP = ("hinh_thuc:", "gia:", "loai:nuoc")  # món nào cũng có / combo nào cũng có nước: không dùng làm tag yêu thích
 
 GROUPS = ["ga_truyen_thong", "ga_cay", "burger", "com", "mi_y", "an_kem", "trang_mieng", "nuoc", "combo"]
 GROUP_LABEL = {"ga_truyen_thong": "Gà rán truyền thống", "ga_cay": "Gà cay", "burger": "Burger", "com": "Cơm",
@@ -49,6 +52,9 @@ CHANNEL_LABEL = {"dine_in": "Ăn tại quán", "takeout": "Mua mang đi", "deliv
 ONLY_CHICKEN = "chi_ga_ran"
 NUM_COLS = GROUPS + ["n_mon"]
 CAT_COLS = ["mon_kem", "kenh"]
+# Giá trị của từng thuộc tính phân loại (cố định để one-hot của khách mới khớp với lúc huấn luyện)
+CAT_VALUES = {"mon_kem": [g for g in GROUPS if g != "ga_truyen_thong"] + [ONLY_CHICKEN],
+              "kenh": CHANNELS + ["khong_ro"]}
 
 TAG_LABEL = {
     "loai:ga": "gà", "loai:burger": "burger", "loai:com": "cơm", "loai:mi_y": "mì Ý", "loai:an_kem": "món ăn kèm",
@@ -60,15 +66,17 @@ TAG_LABEL = {
 }
 
 # Tên cụm: ghép mỗi cụm với một đặc trưng nổi bật của tâm cụm (cột của NUM_COLS)
-SEGMENT_KEYS = {"Hội Hảo Ngọt": "trang_mieng", "Hội Khoai Giòn": "an_kem", "Hội Mê Cay": "ga_cay",
-                "Hội Mì Ý": "mi_y", "Hội Burger": "burger", "Hội Ăn Thả Ga": "n_mon"}
+SEGMENT_KEYS = {"Hội Hảo Ngọt": "trang_mieng", "Hội Gà Rán Chính Hiệu": "ga_truyen_thong", "Hội Khoai Giòn": "an_kem",
+                "Hội Mê Cay": "ga_cay", "Hội Mì Ý": "mi_y", "Hội Burger": "burger", "Hội Ăn Thả Ga": "n_mon"}
 SEGMENT_ORDER = list(SEGMENT_KEYS)
-SEGMENT_CODE = {"Hội Hảo Ngọt": "TM", "Hội Khoai Giòn": "AK", "Hội Mê Cay": "GC", "Hội Mì Ý": "MY",
+SEGMENT_CODE = {"Hội Hảo Ngọt": "TM", "Hội Gà Rán Chính Hiệu": "GR", "Hội Khoai Giòn": "AK", "Hội Mê Cay": "GC", "Hội Mì Ý": "MY",
                 "Hội Burger": "BG", "Hội Ăn Thả Ga": "NM"}
 
 STRATEGIES = {
-    "Hội Hảo Ngọt": ["Nhóm đông nhất: gà rán kèm bánh trứng, kem; hay chọn vị sốt ngọt.",
+    "Hội Hảo Ngọt": ["Gà rán kèm bánh trứng, kem (tráng miệng chiếm gần nửa món); hay chọn vị sốt ngọt.",
                          "Combo gà + tráng miệng, gợi ý thêm món tráng miệng khi thanh toán."],
+    "Hội Gà Rán Chính Hiệu": ["Gần như chỉ gọi gà rán truyền thống (khoảng 86% món), ít món kèm.",
+                              "Combo xoay quanh gà rán (nhiều miếng, gà quay, gà phi lê); thử giới thiệu thêm món ăn kèm."],
     "Hội Khoai Giòn": ["Gà rán luôn đi cùng khoai chiên và các món ăn kèm (khoai nghiền, salad, bắp cải).",
                     "Combo gà + khoai / món ăn kèm, giới thiệu món ăn kèm mới."],
     "Hội Mê Cay": ["Ưa vị cay: gà giòn cay, gà sốt cay.",
@@ -82,7 +90,7 @@ STRATEGIES = {
 
 @dataclass
 class TasteModel:
-    kp: KPrototypes
+    km: KMeans
     scaler: StandardScaler
     segment_names: dict        # nhãn cụm của thuật toán -> tên cụm
     customers: pd.DataFrame    # mỗi khách: tỷ lệ nhóm, số món, mon_kem, kenh, Segment
@@ -153,10 +161,20 @@ def _encode(model_scaler, num):
     return np.clip(model_scaler.transform(num), -CLIP, CLIP)
 
 
+def _one_hot(cats):
+    """One-hot (0/1) của các thuộc tính phân loại theo CAT_VALUES; None (không rõ) thì cả nhóm bằng 0."""
+    return np.array([[1.0 if row.get(col) == v else 0.0 for col in CAT_COLS for v in CAT_VALUES[col]]
+                     for row in cats], dtype=float)
+
+
+def _matrix(scaler, num, cats):
+    return np.hstack([_encode(scaler, num), _one_hot(cats)])
+
+
 def _name_clusters(centroids_scaled):
     """Ghép cặp cụm - tên sao cho tổng giá trị (chuẩn hóa) của đặc trưng nổi bật là lớn nhất."""
     cols = [NUM_COLS.index(SEGMENT_KEYS[s]) for s in SEGMENT_ORDER]
-    score = centroids_scaled[:, cols]
+    score = centroids_scaled[:, :len(NUM_COLS)][:, cols]
     rows, names = linear_sum_assignment(-score)
     return {int(r): SEGMENT_ORDER[c] for r, c in zip(rows, names)}
 
@@ -176,12 +194,10 @@ def train(data_dir=DATA_DIR):
                             ch.fillna(-1).idxmax(axis=1).str.replace("share_", "", regex=False))
 
     scaler = StandardScaler().fit(feat[NUM_COLS])
-    X = np.column_stack([_encode(scaler, feat[NUM_COLS]), feat[CAT_COLS].to_numpy()]).astype(object)
-    cat_idx = list(range(len(NUM_COLS), len(NUM_COLS) + len(CAT_COLS)))
-    kp = min((KPrototypes(n_clusters=K, init="Cao", n_init=N_INIT, random_state=s).fit(X, categorical=cat_idx)
-              for s in SEEDS), key=lambda m: m.cost_)
-    names = _name_clusters(np.asarray(kp._enc_cluster_centroids[0], dtype=float))
-    feat["Segment"] = pd.Categorical([names[int(c)] for c in kp.labels_], categories=SEGMENT_ORDER, ordered=True)
+    X = _matrix(scaler, feat[NUM_COLS], feat[CAT_COLS].to_dict("records"))
+    km = min((KMeans(n_clusters=K, n_init=N_INIT, random_state=s).fit(X) for s in SEEDS), key=lambda m: m.inertia_)
+    names = _name_clusters(km.cluster_centers_)
+    feat["Segment"] = pd.Categorical([names[int(c)] for c in km.labels_], categories=SEGMENT_ORDER, ordered=True)
 
     # Tag yêu thích: vector tag của khách = trung bình tag các món đã nhắc (món có trong menu)
     known = pos[pos["item_id"].isin(tags.index)]
@@ -196,7 +212,7 @@ def train(data_dir=DATA_DIR):
         ok = [t for t in tags.columns if not t.startswith(FAV_SKIP)
               and profile.loc[seg, t] >= FAV_MIN and lift.get(t, 0) >= FAV_LIFT]
         favorites[seg] = sorted(ok, key=lambda t: -lift[t])[:FAV_MAX]
-    return TasteModel(kp, scaler, names, feat.reset_index(), list(tags.columns), profile, favorites,
+    return TasteModel(km, scaler, names, feat.reset_index(), list(tags.columns), profile, favorites,
                       float(feat["n_mon"].median()))
 
 
@@ -207,24 +223,16 @@ def trained():
 
 
 def predict_shares(model, shares, n_items=None, channel=None):
-    """Xếp một khách vào cụm từ tỷ lệ nhóm món ({nhóm: tỷ lệ}, tổng 1). Thiếu số món thì lấy trung vị;
-    thiếu kênh thì bỏ qua kênh khi tính khoảng cách. Trả về tên cụm, hoặc None nếu không có món nào."""
+    """Xếp một khách vào cụm có tâm gần nhất, từ tỷ lệ nhóm món ({nhóm: tỷ lệ}, tổng 1). Thiếu số món thì lấy
+    trung vị; thiếu kênh thì coi như "không rõ". Trả về tên cụm, hoặc None nếu không có món nào."""
     total = sum(shares.get(g, 0) for g in GROUPS)
     if total <= 0:
         return None
     row = {g: shares.get(g, 0) / total for g in GROUPS}
     row["n_mon"] = model.n_mon_median if n_items is None else float(n_items)
-    z = _encode(model.scaler, pd.DataFrame([row])[NUM_COLS])[0]
-    num_c = np.asarray(model.kp._enc_cluster_centroids[0], dtype=float)
-    cat_c = model.kp.cluster_centroids_[:, len(NUM_COLS):]
-    cats = [main_side(row), channel if channel in CHANNELS else None]
-    best, best_dist = None, float("inf")
-    for k in range(len(num_c)):
-        dist = float(((z - num_c[k]) ** 2).sum())
-        dist += model.kp.gamma * sum(1 for i, v in enumerate(cats) if v is not None and v != cat_c[k][i])
-        if dist < best_dist:
-            best, best_dist = k, dist
-    return model.segment_names[best]
+    cats = {"mon_kem": main_side(row), "kenh": channel if channel in CHANNELS else "khong_ro"}
+    x = _matrix(model.scaler, pd.DataFrame([row])[NUM_COLS], [cats])
+    return model.segment_names[int(model.km.predict(x)[0])]
 
 
 def segment_profile(model):
