@@ -1,22 +1,23 @@
 """Tài khoản của tôi (như hoso.php của web): thông tin cá nhân, món hay gọi, đơn hàng, nhóm và combo gợi ý.
 
 Mọi ô đều không bắt buộc (trừ họ tên đã có từ lúc đăng ký). Nhóm khẩu vị tính theo đơn hàng khi khách đã đặt
-từ shared.MIN_ORDER_ITEMS phần món; chưa đủ thì theo các nhóm món khách tự chọn; bỏ trống thì chưa xếp nhóm.
+từ session.MIN_ORDER_ITEMS phần món; chưa đủ thì theo các nhóm món khách tự chọn; bỏ trống thì chưa xếp nhóm.
 """
 import streamlit as st
 
-from core import auth
-from core import orders
-from core import shared
-from core import ui
-from core import combos
-from core.segmentation import CHANNEL_LABEL, CHANNELS, GROUP_LABEL, SELECTABLE_GROUPS
+from back_end import auth
+from back_end import orders
+from front_end import session
+from front_end import ui
+from back_end import combos
+from k_mean.model import CHANNEL_LABEL, CHANNELS, GROUP_LABEL, SELECTABLE_GROUPS
 
-user = shared.require_login()
+user = session.require_login()
 
+ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Tài khoản", None, None)])
 ui.hero(f"Xin chào, {user['name']}",
         f"{user['email']} · Thành viên từ {user['created_at'][8:10]}/{user['created_at'][5:7]}/{user['created_at'][:4]}",
-        ["Quản trị viên"] if shared.is_admin(user) else [])
+        ["Quản trị viên"] if session.is_admin(user) else [])
 st.write("")
 
 
@@ -32,7 +33,7 @@ with left:
         address_commune = c1.text_input("Phường/Xã", value=user["address_commune"] or "", max_chars=100)
         address_province = c2.text_input("Tỉnh/Thành phố", value=user["address_province"] or "", max_chars=100)
         st.markdown("#### Món bạn hay gọi")
-        groups = st.multiselect("Bạn hay gọi những món gì?", SELECTABLE_GROUPS, default=shared.chosen_groups(user),
+        groups = st.multiselect("Bạn hay gọi những món gì?", SELECTABLE_GROUPS, default=session.chosen_groups(user),
                                 format_func=GROUP_LABEL.get, placeholder="Chọn một hoặc vài nhóm món...")
         channel = st.selectbox("Bạn thường mua thế nào?", CHANNELS, format_func=CHANNEL_LABEL.get,
                                index=CHANNELS.index(user["channel"]) if user.get("channel") in CHANNELS else None,
@@ -48,7 +49,7 @@ with left:
                 "address_commune": address_commune, "address_province": address_province,
                 "taste_groups": groups, "channel": channel,
             })
-            shared.flash("success", "Đã lưu thông tin.")
+            session.flash("success", "Đã lưu thông tin.")
             st.rerun()
         except auth.AuthError as e:
             st.error(str(e))
@@ -65,8 +66,8 @@ with left:
                 except auth.AuthError as e:
                     st.error(str(e))
 
-segment, source = shared.user_segment(user)
-combo, extra = shared.user_offer(user, segment) if segment else (None, None)
+segment, source = session.user_segment(user)
+combo, extra = session.user_offer(user, segment) if segment else (None, None)
 with right:
     # ---------- Đơn hàng của tôi ----------
     st.markdown("#### Đơn hàng của tôi")
@@ -95,13 +96,13 @@ with right:
             if o["status"] == "pending" and b3.button("Hủy đơn", key=f"cancel_{o['order_id']}", width="stretch"):
                 try:
                     orders.cancel_order(user["user_id"], o["order_id"])
-                    shared.flash("success", f"Đã hủy đơn hàng {orders.order_code(o['order_id'])}.")
+                    session.flash("success", f"Đã hủy đơn hàng {orders.order_code(o['order_id'])}.")
                 except orders.OrderError as e:
-                    shared.flash("error", str(e))
+                    session.flash("error", str(e))
                 st.rerun()
 
 if segment is not None:
     ui.section_title("Combo khuyến mãi cho bạn")
     st.caption(f"Nhóm khẩu vị của bạn: **{segment}** (theo {source}).")
-    ui.combo_cards(combos.for_segment(segment), shared.menu(), highlight=combo.combo_id if combo else None,
-                   extra_offer=extra, key_prefix="acc", on_add=shared.add_to_cart)
+    ui.combo_cards(combos.for_segment(segment), session.menu(), highlight=combo.combo_id if combo else None,
+                   extra_offer=extra, key_prefix="acc", on_add=session.add_to_cart)

@@ -17,8 +17,8 @@ import re
 import secrets
 from datetime import datetime, timedelta
 
-from core import db
-from core.segmentation import CHANNELS, SELECTABLE_GROUPS
+from back_end import db
+from k_mean.model import CHANNELS, SELECTABLE_GROUPS
 
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 15
@@ -27,7 +27,7 @@ SESSION_DAYS = 7
 
 # Cột hồ sơ được sửa trong trang Tài khoản (đều không bắt buộc)
 CONTACT_FIELDS = ["name", "phone", "address_line", "address_commune", "address_province"]
-# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách segmentation.GROUPS) và kênh mua.
+# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách k_mean.model.GROUPS) và kênh mua.
 # Các cột tuổi, thu nhập... của mô hình Gen Z cũ vẫn còn trong bảng nhưng không còn sửa ở đây.
 SURVEY_FIELDS = ["taste_groups", "channel"]
 
@@ -40,7 +40,7 @@ _connect = db.connect
 
 
 def _now():
-    return datetime.now().replace(microsecond=0)
+    return db.now()
 
 
 def hash_password(password):

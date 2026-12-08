@@ -5,14 +5,15 @@ Bên trái: các món trong giỏ, có ô chọn món để đặt, sửa số l
 """
 import streamlit as st
 
-from core import orders
-from core import shared
-from core import ui
+from back_end import orders
+from front_end import session
+from front_end import ui
 
-user = shared.require_login()
-cart = shared.cart()
+user = session.require_login()
+cart = session.cart()
 rows = orders.cart_rows(cart)
 
+ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Giỏ hàng", None, None)])
 st.markdown("<h2 style='text-align:center'>🛒 GIỎ HÀNG</h2>", unsafe_allow_html=True)
 
 
@@ -22,7 +23,7 @@ def show_empty():
                     "<h5 style='text-align:center'>Giỏ hàng đang trống</h5>", unsafe_allow_html=True)
         _, mid, _ = st.columns([2, 1, 2])
         if mid.button("Chọn món ngay", type="primary", width="stretch"):
-            st.switch_page(shared.PAGES["home"])
+            st.switch_page(session.PAGES["home"])
 
 
 def set_qty(code):
@@ -61,7 +62,7 @@ def show_cart():
                 c[5].button("", key=f"del_{r['code']}", icon=":material/delete:", help="Xóa khỏi giỏ",
                             on_click=remove, args=(r["code"],))
         if st.button("Tiếp tục chọn món", icon=":material/arrow_back:"):
-            st.switch_page(shared.PAGES["home"])
+            st.switch_page(session.PAGES["home"])
 
     selected = [r for r in rows if r["available"] and st.session_state.get(f"sel_{r['code']}", True)]
     total = sum(r["price"] * r["qty"] for r in selected)
@@ -91,14 +92,14 @@ def show_cart():
                 order_id = orders.place_order(user["user_id"], cart, [r["code"] for r in selected], {
                     "name": name, "phone": phone, "shipping_line": line, "shipping_commune": commune,
                     "shipping_province": province, "note": note, "payment_method": payment},
-                    segment=shared.user_segment(user)[0])  # lưu cụm lúc đặt (thống kê đơn theo cụm)
+                    segment=session.user_segment(user)[0])  # lưu cụm lúc đặt (thống kê đơn theo cụm)
                 for r in selected:
                     for key in (f"qty_{r['code']}", f"sel_{r['code']}"):
                         st.session_state.pop(key, None)
                 st.session_state["rate_order"] = order_id  # app.py mở box đánh giá ở lần chạy sau
-                shared.save_cart()  # món đã đặt được bỏ khỏi giỏ
-                shared.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {orders.order_code(order_id)}")
-                st.switch_page(shared.PAGES["account"])
+                session.save_cart()  # món đã đặt được bỏ khỏi giỏ
+                session.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {orders.order_code(order_id)}")
+                st.switch_page(session.PAGES["account"])
             except orders.OrderError as e:
                 st.error(str(e))
 

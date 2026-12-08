@@ -14,12 +14,13 @@ Quy trình mỗi tuần (khóa tuần ISO, vd "2026-W48", lưu ở cột month c
 import hashlib
 import random
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from functools import lru_cache
 
-from core import auth
-from core.menu import Combo, combo_people, current_items, list_price, load_menu
-from core.segmentation import GROUPS, SEGMENT_CODE, SEGMENT_ORDER, TAG_LABEL, item_groups, load_tags, trained
+from back_end import auth
+from back_end import db
+from back_end.menu import Combo, combo_people, current_items, list_price, load_menu
+from k_mean.model import GROUPS, SEGMENT_CODE, SEGMENT_ORDER, TAG_LABEL, item_groups, load_tags, trained
 
 DISCOUNT = 0.10        # mọi combo giảm 10% so với giá lẻ, rồi làm tròn xuống giá đuôi 5k / 9k (charm_price)
 PEOPLE = (1, 2)        # mỗi cụm 2 combo: 1 người và 2 người
@@ -35,7 +36,7 @@ ICON = {"Hội Hảo Ngọt": "🍨", "Hội Gà Rán Chính Hiệu": "🍗", "H
 # ---------- Tuần ----------
 
 def week_key(d=None):
-    iso = (d or date.today()).isocalendar()
+    iso = (d or db.today()).isocalendar()
     return f"{iso.year}-W{iso.week:02d}"
 
 
@@ -47,7 +48,7 @@ def week_label(key):
 
 
 def day_type(d=None):
-    return "weekend" if (d or date.today()).weekday() >= 5 else "weekday"
+    return "weekend" if (d or db.today()).weekday() >= 5 else "weekday"
 
 
 # ---------- Random combo từ tag yêu thích ----------
@@ -152,7 +153,7 @@ def default_combos():
 # ---------- Lưu / duyệt ----------
 
 def _now():
-    return datetime.now().replace(microsecond=0).isoformat(" ")
+    return db.now().isoformat(" ")
 
 
 # combo đang hiển thị được nhớ tạm (đỡ truy vấn lặp lại khi database ở xa); ghi / duyệt combo thì xóa ngay

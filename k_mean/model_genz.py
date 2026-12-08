@@ -1,4 +1,4 @@
-"""Mô hình phân khúc khách hàng trên dataset Gen Z Việt Nam: cùng quy trình và tham số với analysis/kprototypes.ipynb.
+"""Mô hình phân khúc khách hàng trên dataset Gen Z Việt Nam: cùng quy trình và tham số với k_mean/analysis/kprototypes.ipynb.
 
 Dữ liệu: data/genz_vn.xlsx, khảo sát 361 người 15–28 tuổi về đặt đồ ăn qua ứng dụng
 (Data in Brief 2023, OSF doi 10.17605/OSF.IO/TEPXB). Mỗi câu Likert 7 mức được đổi sang điểm 1–7.
@@ -8,7 +8,7 @@ Dữ liệu: data/genz_vn.xlsx, khảo sát 361 người 15–28 tuổi về đ�
   Tuổi (giữa nhóm tuổi Q27), Thu nhập (giữa nhóm thu nhập Q29, triệu đồng/tháng),
   Thái độ = trung bình Q19–Q21 (bài báo gốc ký hiệu ATT), Ý định đặt tiếp = trung bình Q22–Q25 (INT).
 - Cột phân loại: Giới tính (Q26), Hôn nhân (Q30), Học vấn (Q28).
-K = 3 chọn theo analysis/thu_nghiem_vn/chon_k.py (Silhouette, Davies–Bouldin, Calinski–Harabasz, độ ổn định).
+K = 3 chọn theo k_mean/analysis/thu_nghiem_vn/chon_k.py (Silhouette, Davies–Bouldin, Calinski–Harabasz, độ ổn định).
 """
 from dataclasses import dataclass
 from pathlib import Path

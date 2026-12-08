@@ -7,14 +7,15 @@ import unicodedata
 
 import streamlit as st
 
-from core import shared
-from core import ui
-from core.menu import CATEGORY_ICON
+from front_end import session
+from front_end import ui
+from back_end import reviews
+from back_end.menu import CATEGORY_ICON
 
 ALL = "Tất cả"
 SORTS = ["Mặc định", "Giá tăng dần", "Giá giảm dần", "Tên A–Z"]
 
-menu = shared.menu()
+menu = session.menu()
 categories = list(dict.fromkeys(menu["category"]))  # giữ thứ tự trong menu.csv
 counts = menu["category"].value_counts()
 options = [ALL] + categories
@@ -28,17 +29,27 @@ def plain(text):
     return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
 
 
+current = st.query_params.get("danh-muc", ALL)
+# URL đổi từ bên ngoài (vd bấm danh mục trên thanh điều hướng của trang chi tiết món) thì ô chọn theo URL;
+# còn khi khách bấm ô chọn, URL được ghi lại ngay bên dưới nên hai bên luôn khớp.
+if st.session_state.get("_category_url") != current or "product_category" not in st.session_state:
+    st.session_state["product_category"] = current if current in options else ALL
+crumbs = [("Trang chủ", session.PAGES["home"], None), ("Sản phẩm", session.PAGES["products"], None)]
+if current in options and current != ALL:
+    crumbs.append((current, None, None))
+ui.breadcrumb(crumbs)
 ui.hero("Sản phẩm")
 st.write("")
 
-current = st.query_params.get("danh-muc", ALL)
-category = st.pills("Danh mục", options, default=current if current in options else ALL,
+category = st.pills("Danh mục", options,
                     format_func=lambda o: f"{icons.get(o, '🍽️')} {o} ({sizes.get(o, 0)})",
                     key="product_category") or ALL  # bấm lại mục đang chọn thì về Tất cả
 if category == ALL:
     st.query_params.pop("danh-muc", None)
 else:
     st.query_params["danh-muc"] = category
+st.session_state["_category_url"] = category
+ratings = reviews.all_summaries()
 
 c1, c2 = st.columns([3, 1.3], vertical_alignment="bottom")
 query = c1.text_input("Tìm món", placeholder="Ví dụ: gà sốt cay, burger, trà sữa...",
@@ -71,7 +82,9 @@ if not items.empty:
             part = items[items["category"] == cat]
             if not part.empty:
                 ui.section_title(f"{icons.get(cat, '🍽️')} {cat}")
-                ui.item_cards(part, key_prefix=f"prod_{cat}", on_add=shared.add_to_cart)
+                ui.item_cards(part, key_prefix=f"prod_{cat}", on_add=session.add_to_cart,
+                              detail_page=session.PAGES["product"], ratings=ratings)
     else:
         ui.section_title("Tất cả món" if category == ALL else f"{icons.get(category, '🍽️')} {category}")
-        ui.item_cards(items, key_prefix="prod_item", on_add=shared.add_to_cart)
+        ui.item_cards(items, key_prefix="prod_item", on_add=session.add_to_cart,
+                      detail_page=session.PAGES["product"], ratings=ratings)

@@ -1,13 +1,14 @@
 """Đăng ký: cùng bố cục với trang đăng nhập (như dangky.php của web). Đăng ký xong tự đăng nhập."""
 import streamlit as st
 
-from core import auth
-from core import shared
-from core import ui
+from back_end import auth
+from front_end import session
+from front_end import ui
 
-PAGES = shared.PAGES
-shared.redirect_if_logged_in()
+PAGES = session.PAGES
+session.redirect_if_logged_in()
 
+ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Đăng ký", None, None)])
 left, right = st.columns([7, 5], gap="large")
 with left:
     ui.auth_hero()
@@ -23,8 +24,8 @@ with right:
             submitted = st.form_submit_button("Đăng ký", type="primary", width="stretch")
         if submitted:
             try:
-                shared.login_user(auth.register(name, email, password, confirm, phone))
-                shared.flash("success", "Đăng ký thành công! Chọn món bạn hay gọi để nhận gợi ý combo (không bắt buộc).")
+                session.login_user(auth.register(name, email, password, confirm, phone))
+                session.flash("success", "Đăng ký thành công! Chọn món bạn hay gọi để nhận gợi ý combo (không bắt buộc).")
                 st.switch_page(PAGES["account"])
             except auth.AuthError as e:
                 st.error(str(e))

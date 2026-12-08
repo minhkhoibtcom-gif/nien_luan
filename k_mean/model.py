@@ -12,7 +12,7 @@ Cách xây dựng (thử nghiệm ở bước chọn cách chia dễ gợi ý m�
 - K-Means, K = 7: cột số = tỷ lệ 9 nhóm + số món (chuẩn hóa z-score, cắt ±4); thêm 2 thuộc tính phân loại đổi sang
   one-hot (0/1): nhóm món đi kèm chính (nhóm nhiều nhất, không tính gà truyền thống) và kênh mua. Chạy 10 hạt giống
   (mỗi hạt giống 5 lần khởi tạo), giữ kết quả inertia nhỏ nhất.
-  Chọn K-Means K = 7 thay cho K-Prototypes K = 6 sau khi so sánh (analysis/so_sanh_kmeans_kprototypes/): Silhouette
+  Chọn K-Means K = 7 thay cho K-Prototypes K = 6 sau khi so sánh (k_mean/analysis/so_sanh_kmeans_kprototypes/): Silhouette
   0,500 so với 0,427, độ ổn định 0,83 so với 0,52; K-Means giữ đủ 6 cụm cũ và tách thêm nhóm chỉ gọi gà rán.
 - Tên cụm đặt theo món đặc trưng (Hội Hảo Ngọt = gà + tráng miệng, Hội Gà Rán Chính Hiệu = chỉ gọi gà rán,
   Hội Khoai Giòn = gà + món ăn kèm, Hội Mê Cay = gà cay, Hội Mì Ý, Hội Burger, Hội Ăn Thả Ga = gọi nhiều món).

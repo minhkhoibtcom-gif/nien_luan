@@ -1,13 +1,14 @@
 """Đăng nhập: bên trái banner thương hiệu, bên phải thẻ form (như dangnhap.php của web)."""
 import streamlit as st
 
-from core import auth
-from core import shared
-from core import ui
+from back_end import auth
+from front_end import session
+from front_end import ui
 
-PAGES = shared.PAGES
-shared.redirect_if_logged_in()
+PAGES = session.PAGES
+session.redirect_if_logged_in()
 
+ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Đăng nhập", None, None)])
 left, right = st.columns([7, 5], gap="large")
 with left:
     ui.auth_hero()
@@ -20,9 +21,9 @@ with right:
             submitted = st.form_submit_button("Đăng nhập", type="primary", width="stretch")
         if submitted:
             try:
-                shared.login_user(auth.login(email, password))
+                session.login_user(auth.login(email, password))
                 user = auth.get_user(st.session_state["user_id"])
-                shared.flash("success", f"Xin chào {user['name']}!")
+                session.flash("success", f"Xin chào {user['name']}!")
                 st.switch_page(PAGES["admin"] if user["role"] == "admin" else PAGES["home"])
             except auth.AuthError as e:
                 st.error(str(e))

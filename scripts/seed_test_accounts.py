@@ -15,20 +15,20 @@ Email dạng khach001@test.local, cùng mật khẩu TEST_PASSWORD bên dưới.
 """
 import random
 import sys
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
+sys.path.insert(0, str(ROOT))  # để import được back_end/, k_mean/, front_end/ khi chạy file trực tiếp
 
-from core import auth
-from core import combos
-from core import db
-from core import orders
-from core.menu import load_menu
-from core.segmentation import CHANNELS, DATA_DIR, SELECTABLE_GROUPS, read_table, trained
+from back_end import auth
+from back_end import combos
+from back_end import db
+from back_end import orders
+from back_end.menu import load_menu
+from k_mean.model import CHANNELS, DATA_DIR, SELECTABLE_GROUPS, read_table, trained
 
 DOMAIN = "test.local"
 TEST_PASSWORD = "Test@12345"
@@ -51,7 +51,7 @@ def create(n):
     liked = reviews[(reviews["weight"] >= 0) & reviews["item_id"].isin(menu_ids)]
     items_of = liked.groupby("reviewer_hash")["item_id"].apply(list)
     pool = model.customers[model.customers["reviewer_hash"].isin(items_of.index)].reset_index(drop=True)
-    now = datetime.now().replace(microsecond=0)
+    now = db.now()
     made, skipped = 0, 0
     for i, idx in enumerate(rng.sample(range(len(pool)), min(n, len(pool))), start=1):
         row = pool.loc[idx]
@@ -93,16 +93,16 @@ def create(n):
 def status_orders():
     """Thêm 3–4 đơn cho mỗi trạng thái Chờ xác nhận, Đang giao, Đã hủy (đơn Hoàn tất đã có từ lúc tạo tài khoản),
     đặt bởi các tài khoản test ngẫu nhiên. Đơn chờ / đang giao là đơn hôm nay; đơn hủy trong 1–20 ngày trước."""
-    from core import shared  # user_segment dùng được ngoài Streamlit
+    from front_end import session  # user_segment dùng được ngoài Streamlit
     rng = random.Random()
     users = [u for u in auth.all_customers() if u["email"].endswith(f"@{DOMAIN}")]
     if not users:
         sys.exit("Chưa có tài khoản test, chạy python scripts/seed_test_accounts.py trước.")
     extras = list(load_menu().query("group != 'Món chính'")["item_id"])
-    now = datetime.now().replace(microsecond=0)
+    now = db.now()
     for status in ("pending", "shipping", "cancelled"):
         for u in rng.sample(users, rng.randint(3, 4)):
-            segment, _ = shared.user_segment(u)
+            segment, _ = session.user_segment(u)
             combo = combos.pick_for(segment) if segment else None
             cart = {combo.combo_id if combo else "ga_ran": 1}
             if rng.random() < 0.5:

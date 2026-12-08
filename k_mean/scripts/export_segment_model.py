@@ -8,21 +8,21 @@ Khách thuộc cụm có d nhỏ nhất (bằng nhau thì lấy cụm có chỉ 
 Kèm theo là file test: toàn bộ khách trong dữ liệu và cụm mà Python dự đoán,
 để bên dùng JSON kiểm tra cho ra đúng kết quả.
 
-Chạy: python scripts/export_segment_model.py [thư_mục_đích, mặc định analysis/outputs]
+Chạy: python k_mean/scripts/export_segment_model.py [thư_mục_đích, mặc định k_mean/analysis/outputs]
 """
 import json
 import sys
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
+ROOT = Path(__file__).resolve().parents[2]  # thư mục gốc dự án
+sys.path.insert(0, str(ROOT))  # để import được back_end/, k_mean/ khi chạy file trực tiếp
 
-from core import segmentation_genz as seg
+from k_mean import model_genz as seg
 
 
 def main():
-    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "analysis" / "outputs"
+    out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "k_mean" / "analysis" / "outputs"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     model = seg.train()

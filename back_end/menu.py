@@ -7,7 +7,7 @@ FASTBITE là tên cửa hàng giả định của đồ án.
 
 Combo được random mỗi tuần theo tag yêu thích của từng cụm khẩu vị (combos.py), admin duyệt rồi mới áp dụng.
 Giá lẻ của combo tính tự động từ menu.csv.
-Ảnh món: assets/products/<item_id>.(png|jpg|jpeg|webp), ảnh combo: assets/products/<combo_id>.*;
+Ảnh món: front_end/assets/products/<item_id>.(png|jpg|jpeg|webp), ảnh combo: front_end/assets/products/<combo_id>.*;
 chưa có ảnh thì dùng biểu tượng của nhóm món.
 """
 from dataclasses import dataclass
@@ -15,11 +15,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from core.segmentation import read_table
+from k_mean.model import read_table
 
 ROOT = Path(__file__).resolve().parent.parent  # thư mục gốc của dự án
 MENU_FILE = ROOT / "data" / "menu.csv"
-IMAGE_DIR = ROOT / "assets" / "products"
+IMAGE_DIR = ROOT / "front_end" / "assets" / "products"
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MENU_SOURCE = "Thực đơn giả định, mã món theo bộ tag item_vectors.csv; tên và giá do nhóm đặt."
 

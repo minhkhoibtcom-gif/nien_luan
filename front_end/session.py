@@ -1,11 +1,11 @@
 """Phần dùng chung giữa các trang: mô hình, thực đơn, người đang đăng nhập, nhãn tiếng Việt, thông báo."""
 import streamlit as st
 
-from core import auth
-from core import combos
-from core import orders
-from core.menu import load_menu, retention_offer
-from core.segmentation import SELECTABLE_GROUPS, predict_shares, trained
+from back_end import auth
+from back_end import combos
+from back_end import orders
+from back_end.menu import load_menu, retention_offer
+from k_mean.model import SELECTABLE_GROUPS, predict_shares, trained
 
 # Trang của app (app.py gán khi khởi tạo st.navigation) để các trang gọi st.page_link / st.switch_page
 PAGES = {}

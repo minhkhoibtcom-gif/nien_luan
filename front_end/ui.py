@@ -6,15 +6,15 @@ Các khối Streamlit được đặt key (st.container(key=...)) để CSS nh�
 import base64
 import html
 import mimetypes
-from datetime import date
 from pathlib import Path
 
 import streamlit as st
 
-from core import combos
-from core.menu import CATEGORY_ICON, GROUP_ICON, MENU_SOURCE, combo_lines, image_path, list_price
+from back_end import combos
+from back_end import db
+from back_end.menu import CATEGORY_ICON, GROUP_ICON, MENU_SOURCE, combo_lines, image_path, list_price
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets"
+ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.png"
 SITE_NAME = "FASTBITE"
 SLOGAN = "Đồ ăn nhanh ngon, giao nhanh cho mọi nhà."
@@ -194,6 +194,74 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
   font-size: .78rem; color: #d9b48a;
 }}
 .lcf-f-bottom b {{ color: #fff; }}
+
+/* Thanh chuyển trang (ui.pager_bar): ô số trang nền kem viền cam nhạt, trang đang xem nền đỏ */
+[class*="st-key-pager_"] {{ margin-top: .8rem; }}
+[class*="st-key-pager_"] [data-testid="stButton"] button {{
+  min-width: 46px; min-height: 42px; padding: 0 .85rem; border-radius: 10px; font-weight: 700;
+  background: {CREAM}; border: 1px solid #f3d6b0; color: {INK}; box-shadow: none;
+}}
+[class*="st-key-pager_"] [data-testid="stButton"] button p {{ font-weight: 700; }}
+[class*="st-key-pager_"] [data-testid="stButton"] button:hover {{ border-color: {RED}; color: {RED}; }}
+[class*="st-key-pager_"] [data-testid="stButton"] button[kind="primary"] {{
+  background: {RED}; border-color: {RED}; color: #fff;
+}}
+[class*="st-key-pager_"] [data-testid="stButton"] button[kind="primary"]:hover {{ background: {RED_DARK}; color: #fff; }}
+.lcf-pager-info {{
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 1rem; border-radius: 10px;
+  background: {CREAM}; border: 1px solid #f3d6b0; color: {INK}; font-weight: 700; white-space: nowrap;
+}}
+/* Thanh điều hướng dạng breadcrumb (ui.breadcrumb): Trang chủ / Sản phẩm / ... */
+.st-key-breadcrumb {{
+  background: {CREAM}; border: 1px solid #f3d6b0; border-radius: 10px; padding: .35rem .9rem;
+  margin-bottom: .6rem; gap: .1rem .45rem !important; flex-wrap: wrap; align-items: center;
+}}
+.st-key-breadcrumb [data-testid="stElementContainer"] {{ height: auto !important; width: auto !important; align-self: center; }}
+.st-key-breadcrumb [data-testid="stMarkdown"], .st-key-breadcrumb [data-testid="stMarkdownContainer"] {{
+  height: auto !important; display: flex; align-items: center; margin: 0 !important;
+}}
+.st-key-breadcrumb [data-testid="stMarkdownContainer"] p {{ margin: 0; font-size: .92rem; line-height: 1.5; color: #8a8f98; }}
+.st-key-breadcrumb [data-testid="stPageLink"] a {{ background: transparent !important; padding: 0 .1rem !important; min-height: 0 !important; }}
+.st-key-breadcrumb [data-testid="stPageLink"] a > span:has([data-testid="stIconMaterial"]),
+.st-key-breadcrumb [data-testid="stPageLink"] [data-testid="stIconMaterial"] {{ display: none !important; }}
+.st-key-breadcrumb [data-testid="stPageLink"] a p {{ color: {RED}; font-weight: 600; font-size: .92rem; }}
+.st-key-breadcrumb [data-testid="stPageLink"] a:hover p {{ color: {RED_DARK}; text-decoration: underline; }}
+.lcf-crumb-current {{ color: #5c6270 !important; }}
+
+/* Thẻ món bấm được (mở trang chi tiết): link trong suốt phủ kín thẻ */
+[class*="st-key-cardlink_"] {{ position: relative; }}
+[class*="st-key-cardlink_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {{
+  position: absolute !important; inset: 0; z-index: 3; margin: 0; opacity: 0;
+  width: 100% !important; height: 100% !important;
+}}
+[class*="st-key-cardlink_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) * {{
+  width: 100% !important; height: 100% !important; max-width: none !important;
+}}
+[class*="st-key-cardlink_"] .lcf-card {{ transition: transform .15s ease, box-shadow .15s ease; }}
+[class*="st-key-cardlink_"]:hover .lcf-card {{ transform: translateY(-3px); box-shadow: 0 10px 24px rgba(43, 45, 66, .14); }}
+
+/* Trang chi tiết món */
+.lcf-detail-img {{ background: #fff; border: 1px solid #f3d6b0; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(43, 45, 66, .08); }}
+.lcf-detail-img img {{ width: 100%; height: 360px; object-fit: cover; display: block; }}
+.lcf-detail-img .lcf-emoji {{ height: 360px; font-size: 7rem; }}
+.lcf-detail-name {{ font-size: 2rem; font-weight: 800; color: {INK}; line-height: 1.2; margin: .3rem 0; }}
+.lcf-detail-price {{ color: {RED}; font-weight: 800; font-size: 2rem; margin: .2rem 0 .6rem; }}
+.lcf-detail-meta {{ color: {INK}; font-size: .95rem; line-height: 1.9; }}
+.lcf-detail-meta b {{ color: {INK}; }}
+.lcf-stars {{ color: {YELLOW}; letter-spacing: 1px; }}
+.lcf-stars-off {{ color: #d9d9d9; }}
+.lcf-card-rating {{ font-size: .82rem; color: #6c757d; }}
+.lcf-rating-big {{ font-size: 2.6rem; font-weight: 800; color: {INK}; line-height: 1; }}
+.lcf-bar {{ display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: #6c757d; margin: .15rem 0; }}
+.lcf-bar-track {{ flex: 1; height: 8px; background: #f1e4d1; border-radius: 4px; overflow: hidden; }}
+.lcf-bar-fill {{ height: 100%; background: {YELLOW}; }}
+.lcf-review {{ border-bottom: 1px solid #f1e4d1; padding: .7rem 0; }}
+.lcf-review-head {{ display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }}
+.lcf-review-name {{ font-weight: 700; color: {INK}; }}
+.lcf-review-date {{ color: #8a8f98; font-size: .82rem; }}
+.lcf-bought {{ font-size: .75rem; color: #2a9d8f; background: #e6f4f1; border-radius: 999px; padding: .05rem .5rem; }}
+.lcf-review-text {{ margin-top: .25rem; color: {INK}; white-space: pre-wrap; }}
 </style>
 """
 
@@ -220,6 +288,42 @@ def vnd(n):
 
 def apply_theme():
     html_block(CSS.replace("{logo}", data_uri(LOGO)))
+
+
+def pager(n_items, per_page, key, reset_on=None):
+    """Trang đang xem (bắt đầu từ 1) và tổng số trang của danh sách n_items mục, mỗi trang per_page mục.
+    reset_on: giá trị bộ lọc; bộ lọc đổi thì quay về trang 1."""
+    pages = max(1, -(-n_items // per_page))
+    state = f"{key}_page"
+    if reset_on is not None and st.session_state.get(f"{key}_filter") != reset_on:
+        st.session_state[f"{key}_filter"] = reset_on
+        st.session_state[state] = 1
+    page = min(max(int(st.session_state.get(state, 1)), 1), pages)
+    st.session_state[state] = page
+    return page, pages
+
+
+def pager_bar(page, pages, key, window=5):
+    """Thanh chuyển trang dưới danh sách: "Trang x của y", tối đa `window` số trang quanh trang đang xem,
+    "Trang Đầu" / "Trang Cuối". Chỉ có 1 trang thì không vẽ."""
+    if pages <= 1:
+        return
+
+    def go(target):
+        st.session_state[f"{key}_page"] = target
+
+    start = max(1, min(page - window // 2, pages - window + 1))
+    end = min(pages, start + window - 1)
+    with st.container(key=f"pager_{key}", horizontal=True, horizontal_alignment="center",
+                      vertical_alignment="center", gap="small"):
+        html_block(f'<span class="lcf-pager-info">Trang {page} của {pages}</span>')
+        if start > 1:
+            st.button("Trang Đầu", key=f"{key}_first", on_click=go, args=(1,))
+        for p in range(start, end + 1):
+            st.button(str(p), key=f"{key}_p{p}", type="primary" if p == page else "secondary",
+                      on_click=go, args=(p,))
+        if end < pages:
+            st.button("Trang Cuối", key=f"{key}_last", on_click=go, args=(pages,))
 
 
 def brand_button():
@@ -282,7 +386,7 @@ SEGMENT_CLASS = {
 
 
 def _picture(code, icon, segment=None):
-    """Ảnh món/combo (assets/products/<mã>.*), không có ảnh thì dùng emoji; combo có màu nền theo cụm."""
+    """Ảnh món/combo (front_end/assets/products/<mã>.*), không có ảnh thì dùng emoji; combo có màu nền theo cụm."""
     img = data_uri(image_path(code))
     pic = f'<img src="{img}" alt="">' if img else f'<div class="lcf-emoji">{icon}</div>'
     if segment not in SEGMENT_CLASS:
@@ -290,14 +394,23 @@ def _picture(code, icon, segment=None):
     return f'<div class="lcf-pic {SEGMENT_CLASS[segment]}">{pic}</div>'
 
 
-def _card_grid(entries, columns, key_prefix, on_add):
+def _card_grid(entries, columns, key_prefix, on_add, controls=None, link=None):
     """Vẽ thẻ theo hàng `columns` cột; mỗi thẻ kèm nút "Thêm vào giỏ" (on_add=None thì không có nút).
-    entries: [(mã, tên hiển thị, html thẻ, đặt được hôm nay?, ghi chú khi chưa đặt được)]."""
+    entries: [(mã, tên hiển thị, html thẻ, đặt được hôm nay?, ghi chú khi chưa đặt được)].
+    controls(mã): vẽ thêm nút riêng dưới mỗi thẻ (vd nút duyệt combo ở trang quản trị).
+    link: trang mở khi bấm vào thẻ (truyền ?ma=<mã>), vd trang chi tiết món."""
     for start in range(0, len(entries), columns):
         cols = st.columns(columns, gap="medium")
         for col, (code, label, card, ok, note) in zip(cols, entries[start:start + columns]):
             with col:
-                html_block(card)
+                if link is not None:
+                    with st.container(key=f"cardlink_{key_prefix}_{code}"):
+                        html_block(card)
+                        st.page_link(link, label=label, query_params={"ma": code})
+                else:
+                    html_block(card)
+                if controls:
+                    controls(code)
                 if not on_add:
                     continue
                 if not ok:
@@ -308,19 +421,54 @@ def _card_grid(entries, columns, key_prefix, on_add):
                     on_add(code, label)
 
 
-def item_cards(items, key_prefix="item", on_add=None, columns=4):
-    """Thẻ món lẻ: ảnh (hoặc biểu tượng nhóm món), nhóm món, tên, giá."""
+def stars_html(rating):
+    """Chuỗi 5 ngôi sao (tô vàng theo điểm làm tròn)."""
+    full = int(round(rating or 0))
+    return f'<span class="lcf-stars">{"★" * full}</span><span class="lcf-stars lcf-stars-off">{"★" * (5 - full)}</span>'
+
+
+def item_cards(items, key_prefix="item", on_add=None, columns=4, detail_page=None, ratings=None):
+    """Thẻ món lẻ: ảnh (hoặc biểu tượng nhóm món), nhóm món, tên, số sao, giá.
+    detail_page: trang chi tiết món (có thì bấm vào thẻ để mở, ?ma=<mã>); ratings: {mã: (điểm TB, số đánh giá)}."""
+    ratings = ratings or {}
+
+    def rating_line(code):
+        if code not in ratings:
+            return ""
+        avg, n = ratings[code]
+        return f'<div class="lcf-card-rating">{stars_html(avg)} {avg:.1f} ({n})</div>'
+
     entries = [(r.item_id, r.name,
                 f'<div class="lcf-card lcf-item">{_picture(r.item_id, CATEGORY_ICON.get(r.category, "🍽️"))}'
                 f'<div class="lcf-card-body"><span class="lcf-badge" style="align-self:flex-start">{esc(r.category)}</span>'
-                f'<div class="lcf-card-name">{esc(r.name)}</div>'
+                f'<div class="lcf-card-name">{esc(r.name)}</div>{rating_line(r.item_id)}'
                 f'<div class="lcf-price-row"><span class="lcf-price">{vnd(r.price)}</span></div></div></div>',
                 True, "")
                for r in items.itertuples()]
-    _card_grid(entries, columns, key_prefix, on_add)
+
+    _card_grid(entries, columns, key_prefix, on_add, link=detail_page)
 
 
-def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, key_prefix="combo", on_add=None):
+def detail_image(code, icon):
+    """Ảnh lớn của trang chi tiết món."""
+    html_block(f'<div class="lcf-detail-img">{_picture(code, icon)}</div>')
+
+
+def breadcrumb(crumbs):
+    """Thanh điều hướng "Trang chủ / Sản phẩm / ...". crumbs: [(nhãn, trang hoặc None, query_params hoặc None)];
+    mục cuối (trang đang xem) không bấm được."""
+    with st.container(key="breadcrumb", horizontal=True, vertical_alignment="center"):
+        for n, (label, page, params) in enumerate(crumbs):
+            if n:
+                st.markdown("/")
+            if page is not None and n < len(crumbs) - 1:
+                st.page_link(page, label=label, query_params=params)
+            else:
+                st.markdown(f'<span class="lcf-crumb-current">{esc(label)}</span>', unsafe_allow_html=True)
+
+
+def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, key_prefix="combo", on_add=None,
+                controls=None):
     """Thẻ combo: thành phần, ưu đãi, giá lẻ gạch ngang, giá combo, % tiết kiệm.
     highlight: combo_id được viền vàng (combo của khách); extra_offer: ưu đãi riêng của khách."""
     entries = []
@@ -344,7 +492,7 @@ def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, k
             f'<div class="lcf-price-row"><span class="lcf-price">{vnd(c.price)}</span>'
             f'<span class="lcf-old">{vnd(lp)}</span><span class="lcf-save">-{1 - c.price / lp:.0%}</span></div>'
             f'</div></div>', ok, f"Chỉ áp dụng {combos.DAY_SHORT.get(c.day_type, '')}"))
-    _card_grid(entries, columns, key_prefix, on_add)
+    _card_grid(entries, columns, key_prefix, on_add, controls)
 
 
 # Thông tin liên hệ của cửa hàng giả định (không phải của doanh nghiệp thật)
@@ -378,6 +526,6 @@ def footer(about=""):
             icons = {"Địa chỉ": "📍", "Hotline": "📞", "Email": "✉️", "Giờ mở cửa": "🕘"}
             rows = "".join(f"<li>{icons[k]} {esc(v)}</li>" for k, v in CONTACT.items())
             html_block(f'<ul class="lcf-f-list">{rows}</ul>')
-        html_block(f'<div class="lcf-f-bottom"><span>© {date.today().year} <b>{SITE_NAME}</b>. {esc(about)}</span>'
+        html_block(f'<div class="lcf-f-bottom"><span>© {db.today().year} <b>{SITE_NAME}</b>. {esc(about)}</span>'
                    f'<span>{esc(MENU_SOURCE)} {SITE_NAME} và thông tin liên hệ là giả định của đồ án, '
                    'không liên quan tới Jollibee.</span></div>')

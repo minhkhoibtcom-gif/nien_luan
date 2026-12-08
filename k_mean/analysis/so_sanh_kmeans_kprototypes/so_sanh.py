@@ -1,6 +1,6 @@
 """So sánh K-Prototypes (K = 6, mô hình app dùng trước đây) với K-Means (K = 7, mô hình app đang dùng) trên dữ liệu cụm khẩu vị (data/taste/).
 
-Cùng 206 khách và cùng đặc trưng với core/segmentation.py:
+Cùng 206 khách và cùng đặc trưng với k_mean/model.py:
 - K-Prototypes: 10 cột số (đã chuẩn hóa, cắt ±4) + 2 cột phân loại (món đi kèm chính, kênh mua) giữ nguyên.
 - K-Means: 10 cột số như trên + 2 cột phân loại đổi sang one-hot.
 Mỗi cách, mỗi K chạy 10 hạt giống (5 lần khởi tạo mỗi hạt giống), giữ lần có cost / inertia nhỏ nhất.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 warnings.filterwarnings("ignore")
 OUT = Path(__file__).resolve().parent
-ROOT = OUT.parent.parent
+ROOT = OUT.parents[2]  # thư mục gốc dự án
 sys.path.insert(0, str(ROOT))
 
 import gower
@@ -27,7 +27,7 @@ from kmodes.kprototypes import KPrototypes
 from sklearn.cluster import KMeans
 from sklearn.metrics import adjusted_rand_score, calinski_harabasz_score, davies_bouldin_score, silhouette_score
 
-from core import segmentation as S
+from k_mean import model as S
 
 SEEDS = range(10)
 K_RANGE = range(2, 11)

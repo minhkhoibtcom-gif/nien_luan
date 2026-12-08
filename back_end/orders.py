@@ -1,7 +1,7 @@
 """Giỏ hàng, đặt hàng, trạng thái đơn và đánh giá (luồng giống web bán sữa La Che Fresca, bỏ phần tồn kho / HSD).
 
 - Giỏ hàng nằm trong st.session_state["cart"]: {mã món hoặc mã combo: số lượng}; phải đăng nhập mới thêm được.
-  Giỏ được lưu theo tài khoản trong cột users.cart (shared.cart / shared.save_cart), nên tải lại trang vẫn còn.
+  Giỏ được lưu theo tài khoản trong cột users.cart (session.cart / session.save_cart), nên tải lại trang vẫn còn.
 - Đặt hàng: chỉ đặt các món được chọn; giá lấy lại từ thực đơn lúc đặt (không tin giá ở giao diện).
 - Trạng thái: pending (Chờ xác nhận) -> shipping (Đang giao) -> completed (Hoàn tất); pending/shipping -> cancelled.
   Khách hủy được đơn đang chờ xác nhận; admin chuyển trạng thái.
@@ -13,14 +13,15 @@ Thái độ / Ý định đặt tiếp (thang 1–7) vẫn được tính để 
 """
 import re
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import math
 
-from core import auth
-from core import combos
-from core.menu import MERGED_INTO, load_menu
-from core.segmentation import item_groups
+from back_end import auth
+from back_end import db
+from back_end import combos
+from back_end.menu import MERGED_INTO, load_menu
+from k_mean.model import item_groups
 
 ACTIVE_DAYS = 30
 POSITIVE_STARS = 4
@@ -39,7 +40,7 @@ class OrderError(Exception):
 
 
 def _now():
-    return datetime.now().replace(microsecond=0)
+    return db.now()
 
 
 def order_code(order_id):
@@ -230,8 +231,9 @@ def get_order(order_id):
         return _attach_items(conn, [dict(row)])[0] if row else None
 
 
-def all_orders(status="all", query=""):
-    """Đơn cho admin: lọc trạng thái, tìm theo mã đơn / tên / SĐT người nhận."""
+def all_orders(status="all", query="", date_from=None, date_to=None):
+    """Đơn cho admin: lọc trạng thái, tìm theo mã đơn / tên khách (người nhận hoặc tên tài khoản) / SĐT,
+    lọc ngày đặt từ date_from đến hết ngày date_to (kiểu date, None = không giới hạn)."""
     sql, params = "SELECT o.*, u.email FROM orders o JOIN users u ON u.user_id = o.user_id WHERE 1 = 1", []
     if status in STATUS_LABEL:
         sql += " AND o.status = ?"
@@ -240,8 +242,16 @@ def all_orders(status="all", query=""):
     if query:
         digits = re.sub(r"\D", "", query.upper().removeprefix("DH"))
         # LOWER: LIKE của PostgreSQL phân biệt hoa thường
-        sql += " AND (LOWER(o.name) LIKE LOWER(?) OR o.phone LIKE ?" + (" OR o.order_id = ?" if digits else "") + ")"
-        params += [f"%{query}%", f"%{query}%"] + ([int(digits)] if digits else [])
+        sql += (" AND (LOWER(o.name) LIKE LOWER(?) OR LOWER(u.name) LIKE LOWER(?) OR o.phone LIKE ?"
+                + (" OR o.order_id = ?" if digits else "") + ")")
+        params += [f"%{query}%", f"%{query}%", f"%{query}%"] + ([int(digits)] if digits else [])
+    # created_at lưu dạng 'YYYY-MM-DD HH:MM:SS' nên so sánh chuỗi đúng thứ tự thời gian
+    if date_from:
+        sql += " AND o.created_at >= ?"
+        params.append(date_from.isoformat())
+    if date_to:
+        sql += " AND o.created_at < ?"
+        params.append((date_to + timedelta(days=1)).isoformat())
     sql += " ORDER BY o.created_at DESC, o.order_id DESC"
     with auth.connect() as conn:
         return _attach_items(conn, [dict(r) for r in conn.execute(sql, params)])

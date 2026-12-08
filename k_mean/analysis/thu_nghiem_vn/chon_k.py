@@ -9,7 +9,7 @@ Chạy (từ thư mục gốc dự án):
   "Ý định đặt tiếp" = trung bình Q22–Q25 (bài báo gọi là INT), thang 1–7.
 - Cột phân loại: Gender (Q26), Marital (Q30), Education (Q28).
 
-Kết quả lưu trong analysis/thu_nghiem_vn/: du_lieu_vn.csv, chi_so_theo_K.csv, do_nhay_gamma.csv,
+Kết quả lưu trong k_mean/analysis/thu_nghiem_vn/: du_lieu_vn.csv, chi_so_theo_K.csv, do_nhay_gamma.csv,
 ty_le_theo_cum.csv (% từng thuộc tính trong mỗi cụm của K đề xuất), figures/*.png.
 Script không đụng tới các file ở thư mục gốc.
 """

@@ -2,9 +2,9 @@
 
 Thư viện kmodes không lưu tâm cụm của từng vòng, nên script bọc hai hàm nội bộ
 (_k_prototypes_single, _k_prototypes_iter) để chụp lại tâm cụm sau mỗi vòng,
-rồi huấn luyện đúng như segmentation.train (cùng dữ liệu, cùng tham số).
+rồi huấn luyện đúng như model_genz.train (cùng dữ liệu, cùng tham số).
 
-Chạy: python scripts/export_centroids.py  -> analysis/outputs/centroids_iterations.txt
+Chạy: python k_mean/scripts/export_centroids.py  -> k_mean/analysis/outputs/centroids_iterations.txt
 """
 import copy
 from pathlib import Path
@@ -15,12 +15,12 @@ from kmodes.util import decode_centroids
 
 import sys
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
+ROOT = Path(__file__).resolve().parents[2]  # thư mục gốc dự án
+sys.path.insert(0, str(ROOT))  # để import được back_end/, k_mean/ khi chạy file trực tiếp
 
-from core import segmentation_genz as seg
+from k_mean import model_genz as seg
 
-OUTPUT = ROOT / "analysis" / "outputs" / "centroids_iterations.txt"
+OUTPUT = ROOT / "k_mean" / "analysis" / "outputs" / "centroids_iterations.txt"
 
 runs = []  # mỗi phần tử: {"snapshots": [(vòng, tâm số, tâm phân loại, cỡ cụm, moves)], ...}
 

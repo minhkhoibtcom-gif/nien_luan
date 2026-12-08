@@ -1,10 +1,10 @@
 """So sánh K-Prototypes với K-Means, K-Modes và Hierarchical trên cùng dataset Gen Z Việt Nam (361 người).
 
 Chạy:  venv\\Scripts\\python analysis\\compare_clustering.py
-Kết quả: analysis/figures/so_sanh/*.png và analysis/outputs/so_sanh_chi_so.csv
+Kết quả: k_mean/analysis/figures/so_sanh/*.png và analysis/outputs/so_sanh_chi_so.csv
 
 Cách đưa dữ liệu hỗn hợp (4 cột số + 3 cột phân loại) vào từng thuật toán:
-- K-Prototypes: cột số chuẩn hóa z-score + cột phân loại giữ nguyên (giống segmentation.py).
+- K-Prototypes: cột số chuẩn hóa z-score + cột phân loại giữ nguyên (giống k_mean/model_genz.py).
 - K-Means: cột số z-score + one-hot cột phân loại (K-Means chỉ làm việc với số).
 - K-Modes: chỉ làm việc với dữ liệu phân loại nên 4 cột số (tuổi, thu nhập, thái độ, ý định đặt tiếp)
   được chia thành tối đa 4 nhóm theo tứ phân vị.
@@ -38,10 +38,10 @@ from sklearn.preprocessing import StandardScaler
 
 import sys
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được core/ khi chạy file trực tiếp
+ROOT = Path(__file__).resolve().parents[2]  # thư mục gốc dự án
+sys.path.insert(0, str(ROOT))  # để import được k_mean/ khi chạy file trực tiếp
 
-from core.segmentation_genz import CAT_COLS, CAT_IDX, K, NUM_COLS, load_customers
+from k_mean.model_genz import CAT_COLS, CAT_IDX, K, NUM_COLS, load_customers
 
 HERE = Path(__file__).parent
 OUT = HERE / "figures" / "so_sanh"
