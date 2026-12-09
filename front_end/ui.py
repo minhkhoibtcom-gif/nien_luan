@@ -195,6 +195,58 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 }}
 .lcf-f-bottom b {{ color: #fff; }}
 
+/* Menu trang quản trị: hẹp -> hàng nút trên nội dung; rộng (màn hình >= 1500px CSS, tức 1920px ở thu phóng 125%) -> cột dọc ở lề trái ngoài khung,
+   dính theo khi cuộn (cao 0 nên không chiếm chỗ của nội dung) */
+.st-key-admin_nav {{ flex-wrap: wrap; }}
+.st-key-admin_nav [data-testid="stButton"] button {{
+  justify-content: flex-start; border-radius: 12px; padding: .55rem .9rem;
+  border: 1px solid #f3d6b0; background: #fffaf2; color: {INK};
+}}
+.st-key-admin_nav [data-testid="stButton"] button > div {{ justify-content: flex-start; width: 100%; }}
+.st-key-admin_nav [data-testid="stButton"] button p {{ text-align: left; white-space: nowrap; }}
+.st-key-admin_nav [data-testid="stButton"] button:hover {{ border-color: {RED}; color: {RED}; }}
+.st-key-admin_nav [data-testid="stButton"] button[kind="primary"] {{
+  background: {RED}; border-color: {RED}; color: #fff;
+}}
+.st-key-admin_nav [data-testid="stButton"] button[kind="primary"]:hover {{ background: {RED_DARK}; color: #fff; }}
+@media (min-width: 1500px) {{
+  .st-key-admin_nav {{
+    position: sticky; top: 5rem; z-index: 5; overflow: visible; align-self: flex-start;
+    height: 0 !important; min-height: 0 !important; max-height: 0 !important;
+    flex-direction: column !important; flex-wrap: nowrap; width: 212px !important; margin-left: -228px;
+    margin-bottom: -1rem;
+  }}
+  .st-key-admin_nav [data-testid="stButton"] button {{ padding: .5rem .7rem; }}
+  .st-key-admin_nav > div, .st-key-admin_nav [data-testid="stButton"],
+  .st-key-admin_nav [data-testid="stButton"] button {{ width: 100% !important; flex: 0 0 auto !important; }}
+}}
+
+/* Thông báo "Có x đơn mới" + nút Tải lại trang (trang quản trị): nổi ở góc phải dưới màn hình */
+.st-key-admin_new_orders {{
+  position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1000; width: auto !important; max-width: 92vw;
+  background: #fff; border: 1px solid #f6aa1c; border-left: 6px solid {RED}; border-radius: 14px;
+  padding: .6rem .7rem .6rem 1rem; gap: 1rem; box-shadow: 0 10px 30px rgba(43, 45, 66, .22);
+  animation: lcf-pop .25s ease-out;
+}}
+@keyframes lcf-pop {{ from {{ transform: translateY(20px); opacity: 0; }} to {{ transform: none; opacity: 1; }} }}
+.lcf-new-orders {{ color: {INK}; font-size: 1rem; white-space: nowrap; }}
+.lcf-new-orders b {{ color: {RED}; }}
+
+/* Ô thống kê đơn hàng bấm được để lọc (nút trong suốt phủ lên ô); ô đang lọc viền đỏ */
+[class*="st-key-stat_"] {{ position: relative; }}
+[class*="st-key-stat_"] [data-testid="stElementContainer"]:has([data-testid="stButton"]) {{
+  position: absolute !important; inset: 0; z-index: 3; margin: 0; opacity: 0;
+  width: 100% !important; height: 100% !important;
+}}
+[class*="st-key-stat_"] [data-testid="stElementContainer"]:has([data-testid="stButton"]) * {{
+  width: 100% !important; height: 100% !important; max-width: none !important; cursor: pointer;
+}}
+[class*="st-key-stat_"] div[data-testid="stMetric"] {{ transition: transform .15s ease, box-shadow .15s ease; }}
+[class*="st-key-stat_"]:hover div[data-testid="stMetric"] {{
+  transform: translateY(-3px); box-shadow: 0 10px 24px rgba(43, 45, 66, .14);
+}}
+[class*="st-key-stat_on_"] div[data-testid="stMetric"] {{ box-shadow: 0 0 0 2px {RED}, 0 .125rem .5rem rgba(0, 0, 0, .08); }}
+
 /* Thanh chuyển trang (ui.pager_bar): ô số trang nền kem viền cam nhạt, trang đang xem nền đỏ */
 [class*="st-key-pager_"] {{ margin-top: .8rem; }}
 [class*="st-key-pager_"] [data-testid="stButton"] button {{
@@ -303,9 +355,9 @@ def pager(n_items, per_page, key, reset_on=None):
     return page, pages
 
 
-def pager_bar(page, pages, key, window=5):
+def pager_bar(page, pages, key, window=5, align="center"):
     """Thanh chuyển trang dưới danh sách: "Trang x của y", tối đa `window` số trang quanh trang đang xem,
-    "Trang Đầu" / "Trang Cuối". Chỉ có 1 trang thì không vẽ."""
+    "Trang Đầu" / "Trang Cuối". align: "left" / "center" / "right". Chỉ có 1 trang thì không vẽ."""
     if pages <= 1:
         return
 
@@ -314,7 +366,7 @@ def pager_bar(page, pages, key, window=5):
 
     start = max(1, min(page - window // 2, pages - window + 1))
     end = min(pages, start + window - 1)
-    with st.container(key=f"pager_{key}", horizontal=True, horizontal_alignment="center",
+    with st.container(key=f"pager_{key}", horizontal=True, horizontal_alignment=align,
                       vertical_alignment="center", gap="small"):
         html_block(f'<span class="lcf-pager-info">Trang {page} của {pages}</span>')
         if start > 1:

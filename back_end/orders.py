@@ -264,6 +264,20 @@ def order_stats():
     return counts, revenue
 
 
+def latest_order_id():
+    """Mã số đơn lớn nhất hiện có (0 nếu chưa có đơn): mốc để trang quản trị biết đơn nào là mới."""
+    with auth.connect() as conn:
+        return int(conn.execute("SELECT COALESCE(MAX(order_id), 0) FROM orders").fetchone()[0])
+
+
+def orders_since(order_id, limit=50):
+    """Các đơn đặt sau mốc order_id (cũ trước, mới sau), chỉ các cột cần để báo cho admin."""
+    with auth.connect() as conn:
+        rows = conn.execute("SELECT order_id, name, total_amount, created_at FROM orders WHERE order_id > ? "
+                            "ORDER BY order_id LIMIT ?", (int(order_id), limit)).fetchall()
+    return [dict(r) for r in rows]
+
+
 def cancel_order(user_id, order_id):
     """Khách hủy đơn của mình khi đơn còn chờ xác nhận."""
     with auth.connect() as conn:

@@ -81,10 +81,12 @@ def show_cart():
             note = st.text_area("Ghi chú", max_chars=500, height=80)
             payment = st.radio("Phương thức thanh toán", list(orders.PAYMENT_LABEL), format_func=orders.PAYMENT_LABEL.get)
             st.divider()
-            c1, c2 = st.columns([3, 2], vertical_alignment="center")
-            c1.markdown(f"Tổng thanh toán  \n<small>Đã chọn {len(selected)}/{len(rows)} món</small>", unsafe_allow_html=True)
-            c2.markdown(f"<div class='lcf-price' style='text-align:right;font-size:1.5rem'>{ui.vnd(total)}</div>",
-                        unsafe_allow_html=True)
+            # 1 hàng flex: chữ bên trái co lại được, số tiền không bao giờ xuống dòng (cả ký hiệu ₫)
+            st.markdown(
+                "<div style='display:flex;justify-content:space-between;align-items:center;gap:.75rem'>"
+                f"<div style='min-width:0'>Tổng thanh toán<br><small>Đã chọn {len(selected)}/{len(rows)} món</small></div>"
+                f"<div class='lcf-price' style='font-size:1.5rem;white-space:nowrap'>{ui.vnd(total)}</div></div>",
+                unsafe_allow_html=True)
             submitted = st.form_submit_button("Đặt hàng", type="primary", width="stretch", icon=":material/payments:")
 
         if submitted:
