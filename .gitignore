@@ -7,3 +7,9 @@ __pycache__/
 *.rar
 users.db
 .streamlit/secrets.toml
+
+docs/
+
+k_mean/analysis/
+k_mean/scripts/
+k_mean/model_genz.py
