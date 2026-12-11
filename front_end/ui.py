@@ -48,7 +48,12 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 }}
 .st-key-navbar [data-testid="stButton"] button p {{ font-size: .95rem; white-space: nowrap; }}
 /* Màn hình rộng: logo | liên kết | lời chào luôn trên một hàng; màn hình hẹp vẫn được xuống dòng */
-@media (min-width: 1000px) {{ .st-key-navbar {{ flex-wrap: nowrap; }} }}
+@media (min-width: 1000px) {{
+  .st-key-navbar {{ flex-wrap: nowrap; }}
+  /* Khách chưa đăng nhập: ô tìm co lại khi thiếu chỗ để nút Đăng ký không tràn khỏi khung */
+  .st-key-navbar:has(.st-key-nav_links) > div:has(.st-key-nav_search_box) {{ flex: 0 1 230px; min-width: 130px; }}
+  .st-key-navbar:has(.st-key-nav_links) .st-key-nav_search_box {{ width: 100% !important; }}
+}}
 /* Đã đăng nhập có tới 5 liên kết: bỏ icon, sát lại và cho ô tìm co giãn để vừa một hàng;
    màn hình dưới 1200px thì ô tìm xuống hàng thứ hai */
 .st-key-nav_links_user {{ gap: .1rem !important; }}
@@ -146,6 +151,8 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
   flex: 1 1 auto; display: flex; flex-direction: column;
 }}
 .lcf-card.lcf-combo, .lcf-card.lcf-item {{ flex: 1 1 auto; }}
+/* Thẻ món bấm được nằm trong thêm một container (cardlink_): lớp bọc của nó cũng phải giãn theo cột */
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-cardlink_"]) {{ flex: 1 1 auto; }}
 /* Thẻ combo: thành phần nằm trong mục gập, bấm mũi tên để mở; hàng có thẻ đang mở thì các thẻ khác giữ nguyên chiều cao */
 .lcf-combo .lcf-card-body {{ container-type: inline-size; }}
 .lcf-combo .lcf-card-name {{ min-height: 2.6em; }}
