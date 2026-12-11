@@ -114,8 +114,6 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 }}
 .lcf-card:hover {{ transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(214, 40, 40, .18); }}
 .lcf-card.lcf-highlight {{ outline: 3px solid {YELLOW}; }}
-.lcf-badge.lcf-day {{ background: #eef1f6; color: #555; }}
-.lcf-badge.lcf-day-on {{ background: #e3f6e8; color: #1b7a3a; }}
 /* Thẻ trong cột Streamlit: cao bằng nhau để nút Thêm vào giỏ thẳng hàng */
 .lcf-card.lcf-combo, .lcf-card.lcf-item {{ margin-bottom: .5rem; }}
 /* Các cột trong một hàng cao bằng nhau; cho thẻ giãn hết phần còn lại của cột (mọi lớp bọc của Streamlit giữa
@@ -125,6 +123,23 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
   flex: 1 1 auto; display: flex; flex-direction: column;
 }}
 .lcf-card.lcf-combo, .lcf-card.lcf-item {{ flex: 1 1 auto; }}
+/* Thẻ combo: thành phần nằm trong mục gập, bấm mũi tên để mở; hàng có thẻ đang mở thì các thẻ khác giữ nguyên chiều cao */
+.lcf-combo .lcf-card-body {{ container-type: inline-size; }}
+.lcf-combo .lcf-card-name {{ min-height: 2.6em; }}
+[data-testid="stHorizontalBlock"]:has(.lcf-combo details[open]) {{ align-items: flex-start; }}
+.lcf-combo details {{ border: none; background: none; }}
+.lcf-combo summary {{ display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none;
+  padding: .3rem 0; font-size: .85rem; font-weight: 600; color: #6c757d; }}
+.lcf-combo summary::-webkit-details-marker {{ display: none; }}
+.lcf-combo summary:hover {{ color: {RED}; }}
+.lcf-combo summary::after {{ content: ""; width: .5rem; height: .5rem; margin: 0 .3rem .25rem 0; flex: none;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }}
+.lcf-combo details[open] summary::after {{ transform: rotate(225deg); margin-bottom: -.2rem; }}
+/* Giá combo, giá lẻ và % giảm luôn trên một dòng: cỡ chữ co theo bề rộng thẻ (cqi) */
+.lcf-combo .lcf-price-row {{ flex-wrap: nowrap; white-space: nowrap; gap: 2.5cqi; }}
+.lcf-combo .lcf-price {{ font-size: min(1.2rem, 8.8cqi); }}
+.lcf-combo .lcf-old {{ font-size: min(.9rem, 6.5cqi); }}
+.lcf-combo .lcf-save {{ font-size: min(.75rem, 5.8cqi); padding: .05rem .5em; }}
 .lcf-card img {{ width: 100%; height: 160px; object-fit: cover; background: #fff; }}
 .lcf-emoji {{ height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4rem;
   background: linear-gradient(135deg, {CREAM} 0%, #fff8ec 100%); }}
@@ -520,26 +535,22 @@ def breadcrumb(crumbs):
 
 
 def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, key_prefix="combo", on_add=None,
-                controls=None):
-    """Thẻ combo: thành phần, ưu đãi, giá lẻ gạch ngang, giá combo, % tiết kiệm.
-    highlight: combo_id được viền vàng (combo của khách); extra_offer: ưu đãi riêng của khách."""
+                controls=None, open_items=False):
+    """Thẻ combo: tên, thành phần (gập lại, bấm mũi tên để xem), giá combo, giá lẻ gạch ngang, % tiết kiệm.
+    highlight: combo_id được viền vàng (combo của khách); extra_offer: ưu đãi riêng của khách;
+    open_items: mở sẵn phần thành phần (trang quản trị)."""
     entries = []
     for c in combo_list:
         lp = list_price(c, menu)
         lines = "".join(f"<li>{esc(x)}</li>" for x in combo_lines(c, menu))
-        parts = [esc(c.offer)] if c.offer else []
-        if extra_offer and c.combo_id == highlight:
-            parts.append(f"<b>Dành riêng cho bạn:</b> {esc(extra_offer)}")
-        offer = f'<div class="lcf-offer">{"<br>".join(parts)}</div>' if parts else ""
+        offer = (f'<div class="lcf-offer"><b>Dành riêng cho bạn:</b> {esc(extra_offer)}</div>'
+                 if extra_offer and c.combo_id == highlight else "")
         cls = "lcf-card lcf-combo lcf-highlight" if c.combo_id == highlight else "lcf-card lcf-combo"
         ok = combos.is_available(c)
-        day = "" if c.day_type == "all" else (
-            f'<span class="lcf-badge lcf-day{" lcf-day-on" if ok else ""}">{esc(combos.DAY_SHORT[c.day_type])}'
-            f'{" · hôm nay" if ok and c.day_type == "weekend" else ""}</span>')
         entries.append((c.combo_id, f"Combo {c.name}",
             f'<div class="{cls}">{_picture(c.combo_id, c.icon, c.segment)}<div class="lcf-card-body">'
-            f'<div><span class="lcf-badge">{esc(c.people)}</span>{day}</div>'
-            f'<div class="lcf-card-name">Combo {esc(c.name)}</div><ul>{lines}</ul>'
+            f'<div class="lcf-card-name">Combo {esc(c.name)}</div>'
+            f'<details{" open" if open_items else ""}><summary>Thành phần combo</summary><ul>{lines}</ul></details>'
             f'{offer}'
             f'<div class="lcf-price-row"><span class="lcf-price">{vnd(c.price)}</span>'
             f'<span class="lcf-old">{vnd(lp)}</span><span class="lcf-save">-{1 - c.price / lp:.0%}</span></div>'

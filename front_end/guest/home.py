@@ -53,14 +53,10 @@ if user is not None and not session.is_admin(user):  # khách chưa đăng nhậ
             if c2.button("Chọn món", key="cta_profile", type="primary", width="stretch"):
                 st.switch_page(PAGES["account"])
 
-# ---------- Combo khuyến mãi (combo tuần của các cụm) ----------
+# ---------- Combo khuyến mãi (mọi combo đang áp dụng, xếp theo thứ tự cụm) ----------
 ui.section_title("Combo khuyến mãi" + (f" {combos.week_label(combo_week)}" if combo_week else ""))
-segments = [s for s in SEGMENT_ORDER if any(c.segment == s for c in shown)]
-if segments:
-    for segment, tab in zip(segments, st.tabs([f"{combos.ICON.get(s, '')} {s}" for s in segments])):
-        with tab:
-            ui.combo_cards([c for c in shown if c.segment == segment], menu, key_prefix=f"combo_{segment}",
-                           on_add=session.add_to_cart)
+ui.combo_cards(sorted((c for c in shown if c.segment in SEGMENT_ORDER), key=lambda c: SEGMENT_ORDER.index(c.segment)),
+               menu, key_prefix="combo", on_add=session.add_to_cart)
 
 # ---------- Thực đơn theo nhóm món ----------
 ratings = reviews.all_summaries()

@@ -62,7 +62,7 @@ def show_combos(segment, highlight=None, extra=None):
     if mine:
         ui.soft_note("<br>".join(f"<b>{ui.esc(c.name)}</b>: <span style='font-size:.9rem'>{ui.esc(c.reason)}</span>"
                                  for c in mine))
-    ui.combo_cards(mine, session.menu(), highlight=highlight, extra_offer=extra, columns=3)
+    ui.combo_cards(mine, session.menu(), highlight=highlight, extra_offer=extra, columns=3, open_items=True)
 
 
 def web_accounts():
@@ -210,7 +210,8 @@ with content:
                 st.rerun()
 
         if all_week:
-            ui.combo_cards(all_week, menu, columns=3, key_prefix="admin_combo", controls=combo_controls)
+            ui.combo_cards(all_week, menu, columns=3, key_prefix="admin_combo", controls=combo_controls,
+                           open_items=True)
         else:
             st.info("Tuần này chưa có combo nào.")
 
