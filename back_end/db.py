@@ -72,21 +72,9 @@ CREATE TABLE IF NOT EXISTS users (
     address_line     TEXT,
     address_commune  TEXT,
     address_province TEXT,
-    -- Thông tin tự khai của mô hình Gen Z cũ (không còn dùng để xếp cụm), NULL = bỏ trống
-    age              INTEGER,
-    income           TEXT,     -- nhóm thu nhập: Dưới 10 triệu, 10–20 triệu, ...
-    gender           TEXT,
-    marital_status   TEXT,
-    education        TEXT,
-    party_size       INTEGER,  -- thường đặt cho mấy người: chỉ để chọn cỡ combo, không đưa vào mô hình
     taste_groups     TEXT,     -- nhóm món khách tự chọn "hay gọi" (k_mean.model.GROUPS, cách nhau dấu phẩy)
     channel          TEXT,     -- kênh mua khách tự chọn: dine_in / takeout / delivery
     cart             TEXT,     -- giỏ hàng đang chọn (JSON {mã món / mã combo: số lượng}), giữ khi tải lại trang
-    -- Cột của dataset cũ (Ấn Độ), không còn dùng, giữ để không phải xóa cột trên database đang chạy
-    family_size      INTEGER,
-    occupation       TEXT,
-    output           TEXT,
-    feedback         TEXT,
     profile_updated_at TEXT
 );
 
@@ -175,8 +163,7 @@ CREATE TABLE IF NOT EXISTS combo_items (
     PRIMARY KEY (combo_id, item_id)
 );
 """
-NEW_USER_COLUMNS = {"income": "TEXT", "party_size": "INTEGER",  # thêm khi chuyển sang dataset Gen Z Việt Nam
-                    "taste_groups": "TEXT", "channel": "TEXT",  # thêm khi chuyển sang cụm khẩu vị
+NEW_USER_COLUMNS = {"taste_groups": "TEXT", "channel": "TEXT",  # thêm khi chuyển sang cụm khẩu vị
                     "cart": "TEXT"}  # giỏ hàng lưu theo tài khoản
 
 
