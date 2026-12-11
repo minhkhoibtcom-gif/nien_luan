@@ -6,6 +6,7 @@ Các khối Streamlit được đặt key (st.container(key=...)) để CSS nh�
 import base64
 import html
 import mimetypes
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -48,9 +49,16 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 .st-key-navbar [data-testid="stButton"] button p {{ font-size: .95rem; white-space: nowrap; }}
 /* Màn hình rộng: logo | liên kết | lời chào luôn trên một hàng; màn hình hẹp vẫn được xuống dòng */
 @media (min-width: 1000px) {{ .st-key-navbar {{ flex-wrap: nowrap; }} }}
-/* Màn hình dưới 1200px không đủ chỗ cho 5 liên kết: ẩn icon (cả khung bọc icon) của các liên kết */
+/* Đã đăng nhập có tới 5 liên kết: bỏ icon, sát lại và cho ô tìm co giãn để vừa một hàng;
+   màn hình dưới 1200px thì ô tìm xuống hàng thứ hai */
+.st-key-nav_links_user {{ gap: .1rem !important; }}
+.st-key-nav_links_user [data-testid="stPageLink"] a > span:has([data-testid="stIconMaterial"]) {{ display: none; }}
+.st-key-navbar:has(.st-key-nav_links_user) .st-key-nav_search_box {{ width: 100% !important; }}
+.st-key-navbar:has(.st-key-nav_links_user) > div:has(.st-key-nav_search_box) {{ flex: 1 1 130px; min-width: 0; max-width: 230px; }}
 @media (max-width: 1199px) {{
   .st-key-navbar [data-testid="stPageLink"] a > span:has([data-testid="stIconMaterial"]) {{ display: none; }}
+  .st-key-navbar:has(.st-key-nav_links_user) {{ flex-wrap: wrap; }}
+  .st-key-navbar:has(.st-key-nav_links_user) > div:has(.st-key-nav_search_box) {{ order: 5; flex: 1 1 100%; max-width: none; }}
 }}
 .st-key-navbar [data-testid="stPageLink"] a:hover p {{ color: {RED}; }}
 .st-key-navbar [data-testid="stMarkdownContainer"] p {{ margin: 0; }}
@@ -67,6 +75,21 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 /* Chữ kiểu tiêu đề (font headingFont trong config.toml): logo, tiêu đề mục, tên món, giá, logo chân trang */
 .st-key-brand button p, .lcf-brand, .lcf-section-title, .lcf-card-name, .lcf-price, .lcf-f-brand b,
 .lcf-auth-hero h1 {{ font-family: "Baloo 2", sans-serif !important; }}
+
+/* Danh mục ở trang Sản phẩm: danh sách dọc liền nhau, mục đang chọn tô đỏ; điện thoại thì thành một hàng vuốt ngang */
+.st-key-catlist {{ border: 1px solid #ead9c2; border-radius: 12px; overflow: hidden; background: #fff; }}
+.st-key-catlist button {{ justify-content: flex-start; border: none !important; border-radius: 0; min-height: 2.6rem; padding: .4rem 1rem; }}
+.st-key-catlist button > div {{ justify-content: flex-start; }}
+.st-key-catlist button[kind="secondary"]:hover {{ background: {CREAM}; }}
+.st-key-catlist > div + div {{ border-top: 1px solid #f1e4d0; }}
+@media (max-width: 640px) {{
+  .st-key-catlist {{ flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; }}
+  .st-key-catlist > div {{ flex: 0 0 auto; width: auto !important; }}
+  .st-key-catlist > div + div {{ border-top: none; border-left: 1px solid #f1e4d0; }}
+  .st-key-catlist button {{ white-space: nowrap; width: auto !important; }}
+  .st-key-navbar > div:has(.st-key-nav_search_box) {{ order: 5; flex: 1 1 100%; }}
+  .st-key-nav_search_box {{ width: 100% !important; }}
+}}
 
 /* Banner */
 .st-key-hero, .lcf-hero {{
@@ -347,6 +370,11 @@ def html_block(markup):
 
 def esc(text):
     return html.escape(str(text))
+
+
+def md(text):
+    """Chữ khách gõ, đưa vào st.markdown mà không bị hiểu thành định dạng hay liên kết."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|~<>$:&])", r"\\\1", str(text))
 
 
 def vnd(n):

@@ -10,6 +10,7 @@ Các trang: front_end/guest/ (khách), front_end/admin/ (quản trị).
 import streamlit as st
 
 from back_end import db
+from front_end import search
 from front_end import session
 from front_end import ui
 
@@ -43,6 +44,7 @@ auth_page = page.url_path in (login.url_path, register.url_path)
 navbar = (st.container(key="navbar", horizontal=True, horizontal_alignment="distribute",
                        vertical_alignment="center") if not auth_page else None)
 session.show_flash()
+search.go(products, product)  # khách vừa tìm món ở ô tìm trên thanh đầu trang
 
 # Box đánh giá ngay sau khi đặt hàng (front_end/guest/cart.py đặt cờ rate_order)
 if user is not None and st.session_state.get("rate_order"):
@@ -56,7 +58,8 @@ if navbar is not None:
         # 3 nhóm: logo | liên kết | lời chào + nút; mỗi nhóm rộng vừa nội dung nên chữ không bị cắt
         if ui.brand_button():
             st.switch_page(home)
-        with st.container(horizontal=True, width="content", vertical_alignment="center", gap="small"):
+        with st.container(key="nav_links_user" if user is not None else "nav_links", horizontal=True, width="content",
+                          vertical_alignment="center", gap="small"):
             st.page_link(home, label="Trang chủ", icon=":material/home:")
             st.page_link(products, label="Sản phẩm", icon=":material/restaurant_menu:")
             if user is not None:
@@ -64,6 +67,8 @@ if navbar is not None:
                 st.page_link(account, label="Tài khoản", icon=":material/person:")
                 if session.is_admin(user):
                     st.page_link(admin, label="Quản trị", icon=":material/monitoring:")
+        with st.container(key="nav_search_box", width=230):
+            search.search_box(session.menu(), st.query_params.get("tim", "") if page.url_path == products.url_path else "")
         with st.container(horizontal=True, width="content", vertical_alignment="center", gap="small"):
             if user is None:
                 st.page_link(login, label="Đăng nhập", icon=":material/login:")

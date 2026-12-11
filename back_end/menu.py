@@ -10,6 +10,8 @@ Giá lẻ của combo tính tự động từ menu.csv.
 Ảnh món: front_end/assets/products/<item_id>.(png|jpg|jpeg|webp), ảnh combo: front_end/assets/products/<combo_id>.*;
 chưa có ảnh thì dùng biểu tượng của nhóm món.
 """
+import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,6 +48,79 @@ MERGED_INTO = {
     **dict.fromkeys(["N01", "N02", "N03", "N10"], "pepsi"), "N04": "seven_up", "N11": "seven_up",
     "N09": "pepsi_khong_duong", **dict.fromkeys(["N05", "N06", "N07", "N08", "N12", "N13"], "lipton"),
 }
+
+
+# ---------- Tìm món theo tên ----------
+# Cùng cách so khớp với gợi ý trong trình duyệt (hàm search ở front_end/search.py): sửa một bên thì sửa bên kia.
+
+def plain(text):
+    """Chữ thường, bỏ dấu tiếng Việt: tìm "ga gion" vẫn ra "Gà Giòn"."""
+    text = unicodedata.normalize("NFD", str(text).lower()).replace("đ", "d")
+    return re.sub("[\u0300-\u036f]", "", text)
+
+
+# Cách gọi khác của loại món: tìm "nước ngọt", "tráng miệng" vẫn ra đúng loại
+CATEGORY_WORDS = {"Thức uống": "nước ngọt đồ uống", "Món phụ": "tráng miệng", "Mì Ý": "spaghetti", "Gà giòn": "gà rán"}
+
+
+def search_category(category):
+    return f"{category} {CATEGORY_WORDS.get(category, '')}".strip()
+
+
+def _words(text):
+    return re.findall("[a-z0-9]+", plain(text))
+
+
+def _distance(a, b):
+    """Số lỗi gõ để a thành b: thừa, thiếu, sai một chữ hoặc gõ đảo hai chữ liền nhau."""
+    before, prev = [], list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row = [i]
+        for j, y in enumerate(b, 1):
+            row.append(min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (x != y)))
+            if i > 1 and j > 1 and x == b[j - 2] and a[i - 2] == y:
+                row[j] = min(row[j], before[j - 2] + 1)
+        before, prev = prev, row
+    return prev[-1]
+
+
+def _token_score(token, word):
+    """Càng nhỏ càng giống; None = không giống."""
+    if word == token:
+        return 0
+    if word.startswith(token):
+        return 1
+    if len(token) >= 2 and token in word:
+        return 2
+    allow = 2 if len(token) >= 6 else 1 if len(token) >= 4 else 0
+    if not allow:
+        return None
+    d = min(_distance(token, word), _distance(token, word[:len(token)]))
+    return 10 + d if d <= allow else None  # gõ sai chính tả
+
+
+def search(query, menu):
+    """Các món khớp từ khóa, giống nhất đứng trước: mọi từ phải khớp tên món hoặc loại món, không phân biệt dấu.
+    Không có món nào khớp đúng chữ thì lấy các món gần giống (sai 1–2 ký tự)."""
+    tokens = _words(query)
+    if not tokens:
+        return menu
+    phrase, found = " ".join(tokens), []
+    for n, r in enumerate(menu.itertuples()):
+        name, total = _words(r.name), 0
+        for t in tokens:
+            scores = [_token_score(t, w) for w in name]
+            scores += [None if s is None else s + 3 for s in (_token_score(t, w) for w in _words(search_category(r.category)))]
+            scores = [s for s in scores if s is not None]
+            if not scores:
+                break
+            total += min(scores)
+        else:
+            full = " ".join(name)
+            total -= 2 if full.startswith(phrase) else 1 if phrase in full else 0
+            found.append((total, n))
+    found = [f for f in found if f[0] < 10] or found
+    return menu.iloc[[n for _, n in sorted(found)]]
 
 
 @dataclass(frozen=True)
