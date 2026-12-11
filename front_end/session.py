@@ -141,7 +141,7 @@ def user_segment(user, counts=None):
     shares, source = user_taste(user, counts)
     if shares is None:
         return None, None
-    return predict_shares(load_model(), shares, None, user.get("channel")), source
+    return predict_shares(load_model(), shares), source
 
 
 def user_offer(user, segment, behavior=None):

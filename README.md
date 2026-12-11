@@ -50,9 +50,9 @@ python -m streamlit run app.py
 
 ## Dữ liệu và mô hình
 
-- **Dữ liệu** (`data/taste/`): mỗi dòng của `review_items.csv` là một món được nhắc trong một review, kèm trọng số khen chê; `item_vectors.csv` là tag của 37 món (loại, nhân, vị, hình thức, mức giá); `customers.csv` là kênh mua của khách.
-- **Đặc trưng:** chỉ dùng món nhắc trong review không chê. Món gom thành 9 nhóm (gà truyền thống, gà cay, burger, cơm, mì Ý, ăn kèm, tráng miệng, nước, combo). Cột số = tỷ lệ % từng nhóm + số món; cột phân loại = nhóm món đi kèm chính và kênh mua.
-- **Thuật toán:** K-Means, 2 thuộc tính phân loại đổi sang one-hot. Chọn thay K-Prototypes (K = 6) sau khi so sánh: Silhouette 0,500 so với 0,427, độ ổn định 0,83 so với 0,52 (bảng và biểu đồ trong `k_mean/analysis/so_sanh_kmeans_kprototypes/`).
+- **Dữ liệu** (`data/taste/`): mỗi dòng của `review_items.csv` là một món được nhắc trong một review, kèm trọng số khen chê; `item_vectors.csv` là tag của 37 món (loại, nhân, vị, hình thức, mức giá); `customers.csv` là kênh mua của khách (không còn dùng).
+- **Đặc trưng:** chỉ dùng món nhắc trong review không chê. Món gom thành 9 nhóm (gà truyền thống, gà cay, burger, cơm, mì Ý, ăn kèm, tráng miệng, nước, combo). Cột số = tỷ lệ % từng nhóm + số món; cột phân loại = nhóm món đi kèm chính.
+- **Thuật toán:** K-Means, thuộc tính phân loại đổi sang one-hot. Chọn thay K-Prototypes (K = 6) sau khi so sánh: Silhouette 0,603 so với 0,498, độ ổn định 0,88 so với 0,49 (bảng và biểu đồ trong `k_mean/analysis/so_sanh_kmeans_kprototypes/`).
 - **K = 7** trên 206 khách có từ 2 lượt nhắc món: Hội Khoai Giòn (51, gà + món ăn kèm), Hội Hảo Ngọt (37, gà + tráng miệng), Hội Mê Cay (35, gà cay), Hội Gà Rán Chính Hiệu (28, gần như chỉ gọi gà rán), Hội Ăn Thả Ga (20, gọi nhiều món mỗi lần), Hội Mì Ý (18), Hội Burger (17).
 - **Tag yêu thích của cụm:** tag có điểm trung bình trong cụm ≥ 1,3 lần mức chung (bỏ tag hình thức, giá và nước uống), vd Hội Mê Cay: vị cay, gà; Hội Hảo Ngọt: tráng miệng, sốt ngọt.
 

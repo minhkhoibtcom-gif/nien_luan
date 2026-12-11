@@ -10,8 +10,8 @@ from back_end import orders
 from front_end import session
 from front_end import ui
 from back_end.menu import list_price
-from k_mean.model import (CHANNEL_LABEL, CHANNELS, GROUP_LABEL, SEGMENT_ORDER, SELECTABLE_GROUPS,
-                               STRATEGIES, TAG_LABEL, predict_shares, segment_profile)
+from k_mean.model import (GROUP_LABEL, SEGMENT_ORDER, SELECTABLE_GROUPS, STRATEGIES, TAG_LABEL, predict_shares,
+                          segment_profile)
 
 session.require_admin()
 
@@ -79,14 +79,13 @@ def web_accounts():
             "Mã": u["user_id"], "Họ tên": u["name"], "Email": u["email"], "SĐT": u["phone"] or "",
             "Địa chỉ": address,
             "Món hay gọi (tự chọn)": ", ".join(GROUP_LABEL[g] for g in session.chosen_groups(u)),
-            "Kênh (tự chọn)": CHANNEL_LABEL.get(u.get("channel"), ""),
             "Số đơn": b["orders"], "Số phần món đã đặt": sum(counts["groups"].values()),
             "Đơn gần nhất": (b["last_order"] or "")[:10],
             "Nhóm": segment or "Chưa xếp được", "Combo gợi ý": combo.name if combo else "",
             "Ngày đăng ký": u["created_at"][:10],
         })
     return pd.DataFrame(rows, columns=["Mã", "Họ tên", "Email", "SĐT", "Địa chỉ", "Món hay gọi (tự chọn)",
-                                       "Kênh (tự chọn)", "Số đơn", "Số phần món đã đặt", "Đơn gần nhất",
+                                       "Số đơn", "Số phần món đã đặt", "Đơn gần nhất",
                                        "Nhóm", "Combo gợi ý", "Ngày đăng ký"])
 
 
@@ -290,22 +289,18 @@ with content:
         with st.form("new_customer"):
             picked = st.multiselect("Khách hay gọi những món gì?", SELECTABLE_GROUPS, default=["ga_truyen_thong"],
                                     format_func=GROUP_LABEL.get)
-            c1, c2 = st.columns(2)
-            n_items = c1.number_input("Mỗi lần thường gọi mấy món", min_value=1, max_value=10, value=2, step=1)
-            channel = c2.selectbox("Kênh mua", CHANNELS, format_func=CHANNEL_LABEL.get, index=None,
-                                   placeholder="Không rõ")
+            n_items = st.number_input("Mỗi lần thường gọi mấy món", min_value=1, max_value=10, value=2, step=1)
             submitted = st.form_submit_button("Xác định cụm", type="primary")
 
         if submitted and not picked:
             st.warning("Chọn ít nhất một nhóm món.")
         elif submitted:
-            segment = predict_shares(model, {g: 1 / len(picked) for g in picked}, n_items, channel)
+            segment = predict_shares(model, {g: 1 / len(picked) for g in picked}, n_items)
             p = profile.loc[segment]
             st.subheader(f"Khách hàng thuộc cụm: {segment}")
-            m1, m2, m3 = st.columns(3)
+            m1, m2 = st.columns(2)
             m1.metric("Quy mô cụm", f"{p['Số khách']} khách", f"{p['Tỷ lệ (%)']}% tổng số", delta_color="off")
             m2.metric("Số món TB mỗi khách", p["Số món TB"])
-            m3.metric("Kênh phổ biến", p["Kênh phổ biến"])
             st.markdown("**Chiến lược đề xuất**")
             show_strategy(segment)
             st.caption("Các cụm có chồng lấn nên kết quả mang tính tham khảo.")

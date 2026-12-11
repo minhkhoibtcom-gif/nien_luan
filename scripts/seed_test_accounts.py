@@ -1,7 +1,7 @@
 """Tạo tài khoản khách để test (mặc định 100), xóa được bằng --delete.
 
 Mỗi tài khoản lấy khẩu vị của một khách ngẫu nhiên trong dataset review (data/taste/, khách đã được xếp cụm):
-- Món hay gọi (tự chọn) = các nhóm món khách đó đã nhắc; kênh mua = kênh của khách (nếu có).
+- Món hay gọi (tự chọn) = các nhóm món khách đó đã nhắc.
 - 1–3 đơn Hoàn tất gồm chính các món khách đó đã nhắc trong review (món có trong menu), đánh giá theo số sao
   trung bình các review của khách. Nhờ vậy app xếp cụm cho tài khoản theo đơn hàng.
 
@@ -28,7 +28,7 @@ from back_end import combos
 from back_end import db
 from back_end import orders
 from back_end.menu import load_menu
-from k_mean.model import CHANNELS, DATA_DIR, SELECTABLE_GROUPS, read_table, trained
+from k_mean.model import DATA_DIR, SELECTABLE_GROUPS, read_table, trained
 
 DOMAIN = "test.local"
 TEST_PASSWORD = "Test@12345"
@@ -69,8 +69,7 @@ def create(n):
         groups = [g for g in SELECTABLE_GROUPS if row[g] > 0]
         auth.update_profile(user_id, {
             "name": name, "phone": phone, "address_line": line, "address_commune": commune,
-            "address_province": province, "taste_groups": groups,
-            "channel": row["kenh"] if row["kenh"] in CHANNELS else None})
+            "address_province": province, "taste_groups": groups})
 
         items = items_of[row["reviewer_hash"]]
         rating = min(5, max(1, round(stars[row["reviewer_hash"]])))

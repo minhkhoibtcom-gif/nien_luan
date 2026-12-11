@@ -18,7 +18,7 @@ import secrets
 from datetime import datetime, timedelta
 
 from back_end import db
-from k_mean.model import CHANNELS, SELECTABLE_GROUPS
+from k_mean.model import SELECTABLE_GROUPS
 
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 15
@@ -27,9 +27,9 @@ SESSION_DAYS = 7
 
 # Cột hồ sơ được sửa trong trang Tài khoản (đều không bắt buộc)
 CONTACT_FIELDS = ["name", "phone", "address_line", "address_commune", "address_province"]
-# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách k_mean.model.GROUPS) và kênh mua.
+# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách k_mean.model.GROUPS).
 # Các cột tuổi, thu nhập... của mô hình Gen Z cũ vẫn còn trong bảng nhưng không còn sửa ở đây.
-SURVEY_FIELDS = ["taste_groups", "channel"]
+SURVEY_FIELDS = ["taste_groups"]
 
 class AuthError(Exception):
     """Lỗi hiển thị được cho người dùng (dữ liệu không hợp lệ, sai mật khẩu...)."""
@@ -164,7 +164,6 @@ def update_profile(user_id, values):
     if isinstance(groups, (list, tuple)):
         groups = ",".join(g for g in groups if g in SELECTABLE_GROUPS)
     data["taste_groups"] = groups or None
-    data["channel"] = data["channel"] if data["channel"] in CHANNELS else None
     data["profile_updated_at"] = _now().isoformat(" ")
     sets = ", ".join(f"{k} = ?" for k in data)
     with _connect() as conn:

@@ -10,7 +10,7 @@ from back_end import orders
 from front_end import session
 from front_end import ui
 from back_end import combos
-from k_mean.model import CHANNEL_LABEL, CHANNELS, GROUP_LABEL, SELECTABLE_GROUPS
+from k_mean.model import GROUP_LABEL, SELECTABLE_GROUPS
 
 user = session.require_login()
 
@@ -35,9 +35,6 @@ with left:
         st.markdown("#### Món bạn hay gọi")
         groups = st.multiselect("Bạn hay gọi những món gì?", SELECTABLE_GROUPS, default=session.chosen_groups(user),
                                 format_func=GROUP_LABEL.get, placeholder="Chọn một hoặc vài nhóm món...")
-        channel = st.selectbox("Bạn thường mua thế nào?", CHANNELS, format_func=CHANNEL_LABEL.get,
-                               index=CHANNELS.index(user["channel"]) if user.get("channel") in CHANNELS else None,
-                               placeholder="Chọn...")
         st.caption("Không bắt buộc. Khi bạn đã đặt từ vài món, hệ thống tự xếp nhóm khẩu vị theo đơn hàng; "
                    "chưa có đơn thì dùng các món bạn chọn ở đây. Bỏ trống thì chưa có combo gợi ý riêng.")
         saved = st.form_submit_button("Lưu thông tin", type="primary")
@@ -47,7 +44,7 @@ with left:
             auth.update_profile(user["user_id"], {
                 "name": name, "phone": phone, "address_line": address_line,
                 "address_commune": address_commune, "address_province": address_province,
-                "taste_groups": groups, "channel": channel,
+                "taste_groups": groups,
             })
             session.flash("success", "Đã lưu thông tin.")
             st.rerun()

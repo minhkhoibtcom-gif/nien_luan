@@ -2,18 +2,18 @@
 
 Dữ liệu (data/taste/, lấy từ bước trích xuất review Google Maps của một chuỗi gà rán):
 - review_items.csv: mỗi dòng là một món được nhắc trong một review, kèm weight khen chê (-1..2).
-- customers.csv: kênh mua của từng khách (share_dine_in / share_takeout / share_delivery).
 - item_vectors.csv: tag của từng món trong menu (multi-hot, cùng mã món với data/menu.csv).
 
 Cách xây dựng (thử nghiệm ở bước chọn cách chia dễ gợi ý món):
 - Chỉ dùng món nhắc trong review KHÔNG chê (weight >= 0): món bị chê không nên dùng để gợi ý; khen chê là chuyện
   riêng, xử lý bằng ưu đãi giữ chân.
 - Gom món thành 9 nhóm (GROUPS). Mỗi khách (có ít nhất 2 lượt nhắc) có tỷ lệ % từng nhóm + số món.
-- K-Means, K = 7: cột số = tỷ lệ 9 nhóm + số món (chuẩn hóa z-score, cắt ±4); thêm 2 thuộc tính phân loại đổi sang
-  one-hot (0/1): nhóm món đi kèm chính (nhóm nhiều nhất, không tính gà truyền thống) và kênh mua. Chạy 10 hạt giống
+- K-Means, K = 7: cột số = tỷ lệ 9 nhóm + số món (chuẩn hóa z-score, cắt ±4); thêm 1 thuộc tính phân loại đổi sang
+  one-hot (0/1): nhóm món đi kèm chính (nhóm nhiều nhất, không tính gà truyền thống). Chạy 10 hạt giống
   (mỗi hạt giống 5 lần khởi tạo), giữ kết quả inertia nhỏ nhất.
+  Không dùng kênh mua (tại quán / mang đi / giao hàng): chỉ góp 0,5% khác biệt giữa các cụm, nhiều khách không rõ kênh.
   Chọn K-Means K = 7 thay cho K-Prototypes K = 6 sau khi so sánh (k_mean/analysis/so_sanh_kmeans_kprototypes/): Silhouette
-  0,500 so với 0,427, độ ổn định 0,83 so với 0,52; K-Means giữ đủ 6 cụm cũ và tách thêm nhóm chỉ gọi gà rán.
+  0,603 so với 0,498, độ ổn định 0,88 so với 0,49; K-Means giữ đủ 6 cụm cũ và tách thêm nhóm chỉ gọi gà rán.
 - Tên cụm đặt theo món đặc trưng (Hội Hảo Ngọt = gà + tráng miệng, Hội Gà Rán Chính Hiệu = chỉ gọi gà rán,
   Hội Khoai Giòn = gà + món ăn kèm, Hội Mê Cay = gà cay, Hội Mì Ý, Hội Burger, Hội Ăn Thả Ga = gọi nhiều món).
 - Tag yêu thích của cụm: tag có điểm trung bình trong cụm cao hơn hẳn mức chung (FAV_LIFT lần), dùng để random combo.
@@ -47,14 +47,11 @@ GROUP_LABEL = {"ga_truyen_thong": "Gà rán truyền thống", "ga_cay": "Gà ca
                "mi_y": "Mì Ý", "an_kem": "Khoai, gà viên, salad (ăn kèm)", "trang_mieng": "Tráng miệng",
                "nuoc": "Nước uống", "combo": "Combo"}
 SELECTABLE_GROUPS = GROUPS[:-1]   # khách tự chọn trên web (combo của app đã tách thành từng món)
-CHANNELS = ["dine_in", "takeout", "delivery"]
-CHANNEL_LABEL = {"dine_in": "Ăn tại quán", "takeout": "Mua mang đi", "delivery": "Giao hàng", "khong_ro": "Không rõ"}
 ONLY_CHICKEN = "chi_ga_ran"
 NUM_COLS = GROUPS + ["n_mon"]
-CAT_COLS = ["mon_kem", "kenh"]
+CAT_COLS = ["mon_kem"]
 # Giá trị của từng thuộc tính phân loại (cố định để one-hot của khách mới khớp với lúc huấn luyện)
-CAT_VALUES = {"mon_kem": [g for g in GROUPS if g != "ga_truyen_thong"] + [ONLY_CHICKEN],
-              "kenh": CHANNELS + ["khong_ro"]}
+CAT_VALUES = {"mon_kem": [g for g in GROUPS if g != "ga_truyen_thong"] + [ONLY_CHICKEN]}
 
 TAG_LABEL = {
     "loai:ga": "gà", "loai:burger": "burger", "loai:com": "cơm", "loai:mi_y": "mì Ý", "loai:an_kem": "món ăn kèm",
@@ -93,7 +90,7 @@ class TasteModel:
     km: KMeans
     scaler: StandardScaler
     segment_names: dict        # nhãn cụm của thuật toán -> tên cụm
-    customers: pd.DataFrame    # mỗi khách: tỷ lệ nhóm, số món, mon_kem, kenh, Segment
+    customers: pd.DataFrame    # mỗi khách: tỷ lệ nhóm, số món, mon_kem, Segment
     tags: list                 # tên các cột tag
     tag_profile: pd.DataFrame  # điểm trung bình từng tag theo cụm (hàng = cụm), thêm hàng "Chung"
     favorites: dict            # tên cụm -> [tag yêu thích], xếp theo mức nổi bật
@@ -188,11 +185,6 @@ def train(data_dir=DATA_DIR):
     pos = pos[pos["reviewer_hash"].isin(counts[counts >= MIN_MENTIONS].index)]
     feat = _features(pos, groups)
 
-    ch = read_table(data_dir / "customers.csv").set_index("reviewer_hash")
-    ch = ch.reindex(feat.index)[[f"share_{c}" for c in CHANNELS]]
-    feat["kenh"] = np.where(ch.isna().all(axis=1), "khong_ro",
-                            ch.fillna(-1).idxmax(axis=1).str.replace("share_", "", regex=False))
-
     scaler = StandardScaler().fit(feat[NUM_COLS])
     X = _matrix(scaler, feat[NUM_COLS], feat[CAT_COLS].to_dict("records"))
     km = min((KMeans(n_clusters=K, n_init=N_INIT, random_state=s).fit(X) for s in SEEDS), key=lambda m: m.inertia_)
@@ -222,27 +214,25 @@ def trained():
     return train()
 
 
-def predict_shares(model, shares, n_items=None, channel=None):
+def predict_shares(model, shares, n_items=None):
     """Xếp một khách vào cụm có tâm gần nhất, từ tỷ lệ nhóm món ({nhóm: tỷ lệ}, tổng 1). Thiếu số món thì lấy
-    trung vị; thiếu kênh thì coi như "không rõ". Trả về tên cụm, hoặc None nếu không có món nào."""
+    trung vị. Trả về tên cụm, hoặc None nếu không có món nào."""
     total = sum(shares.get(g, 0) for g in GROUPS)
     if total <= 0:
         return None
     row = {g: shares.get(g, 0) / total for g in GROUPS}
     row["n_mon"] = model.n_mon_median if n_items is None else float(n_items)
-    cats = {"mon_kem": main_side(row), "kenh": channel if channel in CHANNELS else "khong_ro"}
-    x = _matrix(model.scaler, pd.DataFrame([row])[NUM_COLS], [cats])
+    x = _matrix(model.scaler, pd.DataFrame([row])[NUM_COLS], [{"mon_kem": main_side(row)}])
     return model.segment_names[int(model.km.predict(x)[0])]
 
 
 def segment_profile(model):
-    """Bảng đặc điểm từng cụm: quy mô, tỷ lệ nhóm món (%), số món, kênh phổ biến, tag yêu thích."""
+    """Bảng đặc điểm từng cụm: quy mô, tỷ lệ nhóm món (%), số món, tag yêu thích."""
     c = model.customers
     g = c.groupby("Segment", observed=True)
     out = pd.DataFrame({"Số khách": g.size(), "Tỷ lệ (%)": (g.size() / len(c) * 100).round(1)})
     for grp in GROUPS:
         out[f"{GROUP_LABEL[grp]} (%)"] = (g[grp].mean() * 100).round(0)
     out["Số món TB"] = g["n_mon"].mean().round(1)
-    out["Kênh phổ biến"] = g["kenh"].agg(lambda s: CHANNEL_LABEL[s.mode()[0]])
     out["Tag yêu thích"] = [", ".join(TAG_LABEL.get(t, t) for t in model.favorites[s]) for s in out.index]
     return out.reindex(SEGMENT_ORDER)

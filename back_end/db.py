@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS users (
     address_commune  TEXT,
     address_province TEXT,
     taste_groups     TEXT,     -- nhóm món khách tự chọn "hay gọi" (k_mean.model.GROUPS, cách nhau dấu phẩy)
-    channel          TEXT,     -- kênh mua khách tự chọn: dine_in / takeout / delivery
+    channel          TEXT,     -- không còn dùng (kênh mua, trước đây khách tự chọn)
     cart             TEXT,     -- giỏ hàng đang chọn (JSON {mã món / mã combo: số lượng}), giữ khi tải lại trang
     profile_updated_at TEXT
 );
