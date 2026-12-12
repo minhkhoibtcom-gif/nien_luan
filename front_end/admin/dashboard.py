@@ -1,4 +1,4 @@
-"""Trang quản trị (chỉ admin): đơn hàng, combo theo tuần, tổng quan 7 cụm khẩu vị và danh sách tài khoản khách hàng."""
+"""Trang quản trị: đơn hàng, combo theo tuần, tạo thử khách mới, tổng quan các cụm, tài khoản khách hàng."""
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -15,9 +15,8 @@ from k_mean.model import (GROUP_LABEL, SEGMENT_ORDER, SELECTABLE_GROUPS, STRATEG
 
 session.require_admin()
 
-# Tông màu FASTBITE: đỏ, vàng, xanh ngọc, xanh đậm, cam, tím
 PALETTE = ["#d62828", "#f6aa1c", "#2a9d8f", "#264653", "#e76f51", "#8e7dbe", "#a7c957", "#6c757d", "#bc6c25"]
-YELLOW = "#f6aa1c"  # nền sáng: chữ trên nền này dùng màu tối
+YELLOW = "#f6aa1c"  # nền sáng: chữ màu tối
 INK = "#2b2d42"
 
 
@@ -66,9 +65,9 @@ def show_combos(segment, highlight=None, extra=None):
 
 
 def web_accounts():
-    """Tài khoản khách đã đăng ký trên web kèm cụm hiện tại (tính lại mỗi lần mở trang)."""
+    """Tài khoản khách kèm cụm hiện tại."""
     rows = []
-    behaviors = orders.behavior_all()  # 1 truy vấn cho mọi khách
+    behaviors = orders.behavior_all()
     counts_all = orders.group_counts_all()
     for u in auth.all_customers():
         b, counts = behaviors[u["user_id"]], counts_all[u["user_id"]]
@@ -108,7 +107,7 @@ ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Quản trị", No
 ui.hero("Trang quản trị", "")
 st.write("")
 
-# Menu dọc bên trái thay cho tab ngang; chỉ chạy mục đang chọn (đỡ truy vấn hơn st.tabs chạy mọi tab)
+# Menu dọc thay cho st.tabs: chỉ chạy mục đang chọn
 SECTIONS = {"Đơn hàng": ":material/receipt_long:", "Combo theo tuần": ":material/lunch_dining:",
             "Tạo thử khách mới": ":material/person_search:", "Tổng quan các cụm": ":material/pie_chart:",
             "Tài khoản khách hàng": ":material/group:"}
@@ -121,9 +120,7 @@ def choose(name):
     st.session_state["admin_section"] = name
 
 
-# Báo đơn mới không cần F5: mốc = đơn mới nhất lúc mở trang / lúc bấm "Tải lại trang" / lúc xem mục Đơn hàng.
-# Khung menu là fragment tự chạy lại mỗi WATCH_EVERY: chỉ khung này chạy lại (1 truy vấn nhẹ), phần còn lại
-# của trang giữ nguyên nên admin đang gõ lọc / sửa giá không bị gián đoạn.
+# Báo đơn mới không cần F5: khung menu là fragment tự chạy lại mỗi WATCH_EVERY, phần còn lại của trang giữ nguyên
 WATCH_EVERY = "10s"
 if "admin_seen_order" not in st.session_state or section == "Đơn hàng":
     st.session_state["admin_seen_order"] = orders.latest_order_id()
@@ -131,14 +128,12 @@ if "admin_seen_order" not in st.session_state or section == "Đơn hàng":
 
 @st.fragment(run_every=WATCH_EVERY)
 def admin_nav():
-    # Màn hình rộng: menu nằm ở khoảng trắng lề trái, ngoài khung (CSS .st-key-admin_nav trong ui.py);
-    # màn hình hẹp: menu thành 1 hàng nút phía trên nội dung
     with st.container(key="admin_nav", horizontal=True, gap="small"):
         for name, icon in SECTIONS.items():
             if st.button(name, icon=icon, key=f"nav_{name}",
                          type="primary" if name == section else "secondary"):
                 choose(name)
-                st.rerun(scope="app")  # đổi mục: chạy lại cả trang
+                st.rerun(scope="app")
     n_new = len(orders.orders_since(st.session_state["admin_seen_order"]))
     if n_new:
         with st.container(key="admin_new_orders", horizontal=True, vertical_alignment="center"):
@@ -152,10 +147,10 @@ admin_nav()
 
 content = st.container()
 with content:
-    # ---------- Combo theo tuần: random từ món có tag yêu thích của cụm, admin duyệt ----------
+    # ---------- Combo theo tuần ----------
     if section == "Combo theo tuần":
         week = combos.week_key()
-        combos.ensure_proposals(week)  # đầu tuần tự random đề xuất (chưa áp dụng cho tới khi duyệt)
+        combos.ensure_proposals(week)
         shown, shown_week = combos.displayed()
         st.markdown(f"#### Combo {combos.week_label(week)}")
         if shown_week == week:
@@ -187,7 +182,6 @@ with content:
                 combos.approve(c.combo_id)
             session.flash("success", f"Đã duyệt {len(proposed)} combo {combos.week_label(week)}.")
             st.rerun()
-        # Hiện mọi combo của tuần dạng thẻ như trang chủ (không chia theo cụm); dưới mỗi thẻ là trạng thái và nút duyệt
         STATUS_TEXT = {"proposed": "🕒 Chờ duyệt", "active": "✅ Đang áp dụng", "rejected": "❌ Đã bỏ"}
         by_id = {c.combo_id: c for c in all_week}
 
@@ -214,7 +208,7 @@ with content:
         else:
             st.info("Tuần này chưa có combo nào.")
 
-    # ---------- Đơn hàng (như tab Đơn hàng của web: lọc, tìm, chuyển trạng thái) ----------
+    # ---------- Đơn hàng ----------
     ORDERS_PER_PAGE = 10
     ACTION_LABEL = {"shipping": "Xác nhận & giao", "completed": "Hoàn tất", "cancelled": "Hủy đơn"}
     if section == "Đơn hàng":
@@ -226,7 +220,7 @@ with content:
             """Bấm ô thống kê: lọc theo trạng thái đó; bấm lại ô đang lọc thì bỏ lọc."""
             st.session_state["order_status"] = "all" if st.session_state["order_status"] == target else target
 
-        # Ô thống kê bấm được: (nhãn, giá trị, trạng thái lọc); ô doanh thu lọc đơn hoàn tất
+        # (nhãn, giá trị, trạng thái lọc khi bấm)
         stats = [("Chờ xác nhận", counts.get("pending", 0), "pending"),
                  ("Đang giao", counts.get("shipping", 0), "shipping"),
                  ("Hoàn tất", counts.get("completed", 0), "completed"),
@@ -309,7 +303,7 @@ with content:
                 st.markdown(f"**Combo gợi ý chính: {combo.name}**")
             show_combos(segment, highlight=combo.combo_id if combo else None)
 
-    # ---------- Tổng quan các cụm (khách dataset + khách web, cập nhật mỗi lần mở trang) ----------
+    # ---------- Tổng quan các cụm ----------
     if section == "Tổng quan các cụm":
         st.subheader("Số khách hàng theo cụm")
         st.altair_chart(sizes_chart(total_sizes), width="stretch")
@@ -317,7 +311,7 @@ with content:
         st.subheader("Đặc điểm từng cụm")
         st.dataframe(profile.astype(str).T, width="stretch")
 
-    # ---------- Tài khoản khách hàng đã đăng ký trong app ----------
+    # ---------- Tài khoản khách hàng ----------
     if section == "Tài khoản khách hàng":
         if accounts.empty:
             st.info("Chưa có khách hàng nào đăng ký.")

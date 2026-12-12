@@ -1,7 +1,5 @@
-"""Giao diện cửa hàng đồ ăn nhanh FASTBITE (tên giả định của đồ án): tông đỏ - vàng, thanh trên cùng có logo,
-banner, thẻ món, thẻ combo, chân trang. Bố cục theo web bán sữa La Che Fresca (đồ án CT275).
-
-Các khối Streamlit được đặt key (st.container(key=...)) để CSS nhắm đúng lớp .st-key-<key>.
+"""Giao diện dùng chung: CSS, thẻ món, thẻ combo, thanh điều hướng, chân trang.
+CSS nhắm các khối Streamlit qua lớp .st-key-<key> của st.container(key=...).
 """
 import base64
 import html
@@ -24,7 +22,7 @@ LOGO = ASSETS / "logo.png"
 SITE_NAME = "FASTBITE"
 SLOGAN = "Đồ ăn nhanh ngon, giao nhanh cho mọi nhà."
 
-# Bảng màu (khớp .streamlit/config.toml)
+# Khớp .streamlit/config.toml
 RED = "#d62828"
 RED_DARK = "#9d0208"
 YELLOW = "#f6aa1c"
@@ -33,33 +31,30 @@ INK = "#2b2d42"
 
 CSS = f"""
 <style>
-/* Ẩn thanh header mặc định của Streamlit (vẽ đè một đường kẻ ngang lên thanh menu) */
+/* Ẩn header mặc định của Streamlit */
 header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }}
 .block-container {{ padding-top: 1.5rem; max-width: 1200px; }}
 /* Ẩn dòng "Press Enter to submit form" và bộ đếm ký tự dưới ô nhập */
 [data-testid="InputInstructions"] {{ display: none !important; }}
 
-/* Thanh trên cùng: container xếp ngang, các nhóm tự giãn đều, chữ không bị cắt */
+/* Thanh trên cùng */
 .st-key-navbar {{
   background: linear-gradient(135deg, #fff8ec 0%, {CREAM} 50%, #ffffff 100%);
   border: 1px solid rgba(214, 40, 40, .15); border-radius: 14px; padding: .55rem 1rem;
 }}
 .st-key-navbar [data-testid="stPageLink"] a {{ font-weight: 600; white-space: nowrap; padding: .25rem .55rem; }}
 .st-key-navbar [data-testid="stPageLink"] a p {{ color: {INK}; white-space: nowrap; font-size: .95rem; }}
-/* Nút Đăng xuất / Đăng ký gọn lại cho vừa một hàng */
 .st-key-navbar [data-testid="stButton"] button:not(.st-key-brand button) {{
   min-height: 2.1rem; padding: .2rem .9rem; white-space: nowrap;
 }}
 .st-key-navbar [data-testid="stButton"] button p {{ font-size: .95rem; white-space: nowrap; }}
-/* Màn hình rộng: logo | liên kết | lời chào luôn trên một hàng; màn hình hẹp vẫn được xuống dòng */
 @media (min-width: 1000px) {{
   .st-key-navbar {{ flex-wrap: nowrap; }}
-  /* Khách chưa đăng nhập: ô tìm co lại khi thiếu chỗ để nút Đăng ký không tràn khỏi khung */
+  /* Ô tìm co lại để nút Đăng ký không tràn khung */
   .st-key-navbar:has(.st-key-nav_links) > div:has(.st-key-nav_search_box) {{ flex: 0 1 230px; min-width: 130px; }}
   .st-key-navbar:has(.st-key-nav_links) .st-key-nav_search_box {{ width: 100% !important; }}
 }}
-/* Đã đăng nhập có tới 5 liên kết: bỏ icon, sát lại và cho ô tìm co giãn để vừa một hàng;
-   màn hình dưới 1200px thì ô tìm xuống hàng thứ hai */
+/* Đã đăng nhập (5 liên kết): bỏ icon, ô tìm co giãn; dưới 1200px ô tìm xuống hàng hai */
 .st-key-nav_links_user {{ gap: .1rem !important; }}
 .st-key-nav_links_user [data-testid="stPageLink"] a > span:has([data-testid="stIconMaterial"]) {{ display: none; }}
 .st-key-navbar:has(.st-key-nav_links_user) .st-key-nav_search_box {{ width: 100% !important; }}
@@ -71,7 +66,7 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 }}
 .st-key-navbar [data-testid="stPageLink"] a:hover p {{ color: {RED}; }}
 .st-key-navbar [data-testid="stMarkdownContainer"] p {{ margin: 0; }}
-/* Logo + tên cửa hàng là một nút: bấm vào về trang chủ */
+/* Logo là nút về trang chủ */
 .st-key-brand button {{
   background: url("{{logo}}") left center / 40px 40px no-repeat !important;
   padding: 0 0 0 52px !important; min-height: 40px; border: none !important; box-shadow: none !important;
@@ -81,11 +76,11 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 .lcf-brand-row {{ display: flex; align-items: center; gap: .6rem; }}
 .lcf-brand-row img {{ width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }}
 .lcf-brand {{ color: {RED}; font-size: 1.35rem; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: .5px; }}
-/* Chữ kiểu tiêu đề (font headingFont trong config.toml): logo, tiêu đề mục, tên món, giá, logo chân trang */
+/* Font tiêu đề */
 .st-key-brand button p, .lcf-brand, .lcf-section-title, .lcf-card-name, .lcf-price, .lcf-f-brand b,
 .lcf-auth-hero h1 {{ font-family: "Baloo 2", sans-serif !important; }}
 
-/* Danh mục ở trang Sản phẩm: danh sách dọc liền nhau, mục đang chọn tô đỏ; điện thoại thì thành một hàng vuốt ngang */
+/* Danh mục trang Sản phẩm; điện thoại thành hàng vuốt ngang */
 .st-key-catlist {{ border: 1px solid #ead9c2; border-radius: 12px; overflow: hidden; background: #fff; }}
 .st-key-catlist button {{ justify-content: flex-start; border: none !important; border-radius: 0; min-height: 2.6rem; padding: .4rem 1rem; }}
 .st-key-catlist button > div {{ justify-content: flex-start; }}
@@ -116,7 +111,7 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 .lcf-hero-art span {{ font-size: 4.2rem; width: 6.5rem; height: 6.5rem; display: flex; align-items: center;
   justify-content: center; background: #fff; border-radius: 50%; box-shadow: 0 .5rem 1rem rgba(214, 40, 40, .15); }}
 
-/* Thẻ: trắng, không viền, đổ bóng, bo góc */
+/* Thẻ */
 div[data-testid="stMetric"], div[data-testid="stForm"], .st-key-card, .st-key-auth_card,
 .st-key-profile_card {{
   background: #fff; border: none !important; border-radius: 12px;
@@ -146,18 +141,16 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 }}
 .lcf-card:hover {{ transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(214, 40, 40, .18); }}
 .lcf-card.lcf-highlight {{ outline: 3px solid {YELLOW}; }}
-/* Thẻ trong cột Streamlit: cao bằng nhau để nút Thêm vào giỏ thẳng hàng */
 .lcf-card.lcf-combo, .lcf-card.lcf-item {{ margin-bottom: .5rem; }}
-/* Các cột trong một hàng cao bằng nhau; cho thẻ giãn hết phần còn lại của cột (mọi lớp bọc của Streamlit giữa
-   cột và thẻ đều thành flex dọc) nên nút Thêm vào giỏ luôn nằm ở đáy, thẳng hàng dù thẻ nhiều hay ít dòng. */
+/* Thẻ giãn hết chiều cao cột (mọi lớp bọc giữa cột và thẻ thành flex dọc) để nút Thêm vào giỏ thẳng hàng */
 [data-testid="stElementContainer"]:has(.lcf-card),
 [data-testid="stElementContainer"]:has(.lcf-card) div:has(.lcf-card) {{
   flex: 1 1 auto; display: flex; flex-direction: column;
 }}
 .lcf-card.lcf-combo, .lcf-card.lcf-item {{ flex: 1 1 auto; }}
-/* Thẻ món bấm được nằm trong thêm một container (cardlink_): lớp bọc của nó cũng phải giãn theo cột */
+/* Lớp bọc của thẻ món bấm được cũng phải giãn */
 [data-testid="stLayoutWrapper"]:has(> [class*="st-key-cardlink_"]) {{ flex: 1 1 auto; }}
-/* Thẻ combo: thành phần nằm trong mục gập, bấm mũi tên để mở; hàng có thẻ đang mở thì các thẻ khác giữ nguyên chiều cao */
+/* Thẻ combo: hàng có thẻ đang mở thành phần thì các thẻ khác giữ nguyên chiều cao */
 .lcf-combo .lcf-card-body {{ container-type: inline-size; }}
 .lcf-combo .lcf-card-name {{ min-height: 2.6em; }}
 [data-testid="stHorizontalBlock"]:has(.lcf-combo details[open]) {{ align-items: flex-start; }}
@@ -169,7 +162,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-combo summary::after {{ content: ""; width: .5rem; height: .5rem; margin: 0 .3rem .25rem 0; flex: none;
   border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }}
 .lcf-combo details[open] summary::after {{ transform: rotate(225deg); margin-bottom: -.2rem; }}
-/* Giá combo, giá lẻ và % giảm luôn trên một dòng: cỡ chữ co theo bề rộng thẻ (cqi) */
+/* Giá luôn trên một dòng: cỡ chữ co theo bề rộng thẻ */
 .lcf-combo .lcf-price-row {{ flex-wrap: nowrap; white-space: nowrap; gap: 2.5cqi; }}
 .lcf-combo .lcf-price {{ font-size: min(1.2rem, 8.8cqi); }}
 .lcf-combo .lcf-old {{ font-size: min(.9rem, 6.5cqi); }}
@@ -177,7 +170,6 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-card img {{ width: 100%; height: 160px; object-fit: cover; background: #fff; }}
 .lcf-emoji {{ height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4rem;
   background: linear-gradient(135deg, {CREAM} 0%, #fff8ec 100%); }}
-/* Ảnh combo theo cụm: mỗi cụm một màu nền */
 .lcf-pic .lcf-emoji {{ background: var(--seg-bg); }}
 .lcf-seg-sv {{ --seg-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); }}
 .lcf-seg-work {{ --seg-bg: linear-gradient(135deg, #fff3e0 0%, #ffcc80 100%); }}
@@ -211,10 +203,10 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-auth-hero h1 {{ color: #fff; font-weight: 800; font-size: 2.6rem; }}
 .lcf-auth-hero p {{ font-size: 1.2rem; margin-top: .8rem; }}
 .st-key-auth_card {{ margin-top: 2.5rem; padding: 1.5rem 1.8rem; border-radius: 28px; }}
-/* Form nằm trong thẻ đăng nhập/đăng ký: không vẽ thêm khung thứ hai */
+/* Form trong thẻ đăng nhập: bỏ khung thứ hai */
 .st-key-auth_card div[data-testid="stForm"] {{ box-shadow: none; padding: 0; }}
 
-/* Chân trang: nền đỏ sẫm, 3 cột (thương hiệu | thực đơn | liên hệ) + dải bản quyền */
+/* Chân trang */
 .st-key-footer {{
   margin-top: 3rem; padding: 2rem 2rem 1.1rem; border-radius: 18px; gap: .6rem;
   background: linear-gradient(135deg, #2b0a0a 0%, #4a1010 60%, #5c1414 100%); color: #f3d6b0;
@@ -244,8 +236,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 }}
 .lcf-f-bottom b {{ color: #fff; }}
 
-/* Menu trang quản trị: hẹp -> hàng nút trên nội dung; rộng (màn hình >= 1500px CSS, tức 1920px ở thu phóng 125%) -> cột dọc ở lề trái ngoài khung,
-   dính theo khi cuộn (cao 0 nên không chiếm chỗ của nội dung) */
+/* Menu quản trị: hẹp -> hàng nút; từ 1500px -> cột dọc dính ở lề trái (cao 0 nên không chiếm chỗ) */
 .st-key-admin_nav {{ flex-wrap: wrap; }}
 .st-key-admin_nav [data-testid="stButton"] button {{
   justify-content: flex-start; border-radius: 12px; padding: .55rem .9rem;
@@ -270,7 +261,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
   .st-key-admin_nav [data-testid="stButton"] button {{ width: 100% !important; flex: 0 0 auto !important; }}
 }}
 
-/* Thông báo "Có x đơn mới" + nút Tải lại trang (trang quản trị): nổi ở góc phải dưới màn hình */
+/* Thông báo đơn mới ở góc phải dưới */
 .st-key-admin_new_orders {{
   position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1000; width: auto !important; max-width: 92vw;
   background: #fff; border: 1px solid #f6aa1c; border-left: 6px solid {RED}; border-radius: 14px;
@@ -281,7 +272,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-new-orders {{ color: {INK}; font-size: 1rem; white-space: nowrap; }}
 .lcf-new-orders b {{ color: {RED}; }}
 
-/* Ô thống kê đơn hàng bấm được để lọc (nút trong suốt phủ lên ô); ô đang lọc viền đỏ */
+/* Ô thống kê bấm được: nút trong suốt phủ lên ô */
 [class*="st-key-stat_"] {{ position: relative; }}
 [class*="st-key-stat_"] [data-testid="stElementContainer"]:has([data-testid="stButton"]) {{
   position: absolute !important; inset: 0; z-index: 3; margin: 0; opacity: 0;
@@ -296,7 +287,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 }}
 [class*="st-key-stat_on_"] div[data-testid="stMetric"] {{ box-shadow: 0 0 0 2px {RED}, 0 .125rem .5rem rgba(0, 0, 0, .08); }}
 
-/* Thanh chuyển trang (ui.pager_bar): ô số trang nền kem viền cam nhạt, trang đang xem nền đỏ */
+/* Thanh chuyển trang */
 [class*="st-key-pager_"] {{ margin-top: .8rem; }}
 [class*="st-key-pager_"] [data-testid="stButton"] button {{
   min-width: 46px; min-height: 42px; padding: 0 .85rem; border-radius: 10px; font-weight: 700;
@@ -312,7 +303,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
   display: inline-flex; align-items: center; min-height: 42px; padding: 0 1rem; border-radius: 10px;
   background: {CREAM}; border: 1px solid #f3d6b0; color: {INK}; font-weight: 700; white-space: nowrap;
 }}
-/* Thanh điều hướng dạng breadcrumb (ui.breadcrumb): Trang chủ / Sản phẩm / ... */
+/* Breadcrumb */
 .st-key-breadcrumb {{
   background: {CREAM}; border: 1px solid #f3d6b0; border-radius: 10px; padding: .35rem .9rem;
   margin-bottom: .6rem; gap: .1rem .45rem !important; flex-wrap: wrap; align-items: center;
@@ -329,7 +320,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .st-key-breadcrumb [data-testid="stPageLink"] a:hover p {{ color: {RED_DARK}; text-decoration: underline; }}
 .lcf-crumb-current {{ color: #5c6270 !important; }}
 
-/* Thẻ món bấm được (mở trang chi tiết): link trong suốt phủ kín thẻ */
+/* Thẻ món bấm được: link trong suốt phủ kín thẻ */
 [class*="st-key-cardlink_"] {{ position: relative; }}
 [class*="st-key-cardlink_"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {{
   position: absolute !important; inset: 0; z-index: 3; margin: 0; opacity: 0;
@@ -363,7 +354,7 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-review-date {{ color: #8a8f98; font-size: .82rem; }}
 .lcf-review-text {{ margin-top: .25rem; color: {INK}; white-space: pre-wrap; }}
 
-/* Thành phần combo bấm được: mở hộp nhỏ chi tiết món (popover của trình duyệt, không chuyển trang, không tải lại) */
+/* Thành phần combo: popover chi tiết món */
 .lcf-combo li button {{ all: unset; cursor: pointer; border-bottom: 1px dashed #c9b79c; }}
 .lcf-combo li button:hover, .lcf-combo li button:focus-visible {{ color: {RED}; border-bottom-color: {RED}; }}
 .lcf-pop {{ width: min(320px, 90vw); padding: 0; border: none; border-radius: 14px; overflow: hidden; color: {INK};
@@ -401,7 +392,7 @@ def esc(text):
 
 
 def md(text):
-    """Chữ khách gõ, đưa vào st.markdown mà không bị hiểu thành định dạng hay liên kết."""
+    """Escape chữ khách gõ trước khi đưa vào st.markdown."""
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|~<>$:&])", r"\\\1", str(text))
 
 
@@ -414,8 +405,7 @@ def apply_theme():
 
 
 def pager(n_items, per_page, key, reset_on=None):
-    """Trang đang xem (bắt đầu từ 1) và tổng số trang của danh sách n_items mục, mỗi trang per_page mục.
-    reset_on: giá trị bộ lọc; bộ lọc đổi thì quay về trang 1."""
+    """(trang đang xem, tổng số trang); reset_on đổi thì quay về trang 1."""
     pages = max(1, -(-n_items // per_page))
     state = f"{key}_page"
     if reset_on is not None and st.session_state.get(f"{key}_filter") != reset_on:
@@ -427,8 +417,7 @@ def pager(n_items, per_page, key, reset_on=None):
 
 
 def pager_bar(page, pages, key, window=5, align="center"):
-    """Thanh chuyển trang dưới danh sách: "Trang x của y", tối đa `window` số trang quanh trang đang xem,
-    "Trang Đầu" / "Trang Cuối". align: "left" / "center" / "right". Chỉ có 1 trang thì không vẽ."""
+    """Thanh chuyển trang; chỉ có 1 trang thì không vẽ."""
     if pages <= 1:
         return
 
@@ -450,13 +439,13 @@ def pager_bar(page, pages, key, window=5, align="center"):
 
 
 def brand_button():
-    """Logo + tên cửa hàng trên thanh menu; trả về True khi được bấm (nơi gọi chuyển về trang chủ)."""
+    """Logo trên thanh menu; trả về True khi được bấm."""
     return st.button(SITE_NAME, key="brand", type="tertiary", help="Về trang chủ")
 
 
 
 def hero(title, text="", badges=()):
-    """Banner tiêu đề của trang (dùng cho trang quản trị, tài khoản); bỏ trống text thì chỉ có tiêu đề."""
+    """Banner tiêu đề của trang."""
     tags = "".join(f'<span class="lcf-badge">{esc(b)}</span>' for b in badges)
     para = f"<p>{esc(text)}</p>" if text else ""
     html_block(f'<div class="lcf-hero">{tags}<h1>{esc(title)}</h1>{para}</div>')
@@ -477,7 +466,7 @@ def soft_note(markup):
 
 
 def categories(menu):
-    """Ô nhóm lớn của thực đơn: Món chính (gà giòn, mì Ý, cơm, burger), Món thêm, Món phụ, Thức uống."""
+    """Ô các nhóm lớn của thực đơn."""
     counts = menu["group"].value_counts()
     tiles = "".join(f'<div class="lcf-cat"><div class="lcf-cat-icon">{icon}</div><div>{esc(group)}</div>'
                     f'<small>{counts.get(group, 0)} món</small></div>' for group, icon in GROUP_ICON.items())
@@ -500,7 +489,6 @@ def auth_hero():
                f'<h1>{SITE_NAME}</h1><p>{SLOGAN}</p></div>')
 
 
-# Mỗi cụm một màu nền ảnh combo, nhìn là biết combo của cụm nào
 SEGMENT_CLASS = {
     "Sinh viên thu nhập thấp": "lcf-seg-sv",
     "Người đi làm thu nhập khá": "lcf-seg-work",
@@ -509,7 +497,7 @@ SEGMENT_CLASS = {
 
 
 def _picture(code, icon, segment=None):
-    """Ảnh món/combo (front_end/assets/products/<mã>.*), không có ảnh thì dùng emoji; combo có màu nền theo cụm."""
+    """Ảnh món/combo, không có ảnh thì dùng emoji."""
     img = data_uri(image_path(code))
     pic = f'<img src="{img}" alt="">' if img else f'<div class="lcf-emoji">{icon}</div>'
     if segment not in SEGMENT_CLASS:
@@ -518,10 +506,8 @@ def _picture(code, icon, segment=None):
 
 
 def _card_grid(entries, columns, key_prefix, on_add, controls=None, link=None):
-    """Vẽ thẻ theo hàng `columns` cột; mỗi thẻ kèm nút "Thêm vào giỏ" (on_add=None thì không có nút).
-    entries: [(mã, tên hiển thị, html thẻ, đặt được hôm nay?, ghi chú khi chưa đặt được)].
-    controls(mã): vẽ thêm nút riêng dưới mỗi thẻ (vd nút duyệt combo ở trang quản trị).
-    link: trang mở khi bấm vào thẻ (truyền ?ma=<mã>), vd trang chi tiết món."""
+    """Lưới thẻ, mỗi thẻ kèm nút Thêm vào giỏ (on_add=None thì không có).
+    entries: [(mã, tên, html thẻ, đặt được không, ghi chú)]; controls(mã): nút riêng dưới thẻ; link: trang mở khi bấm thẻ."""
     for start in range(0, len(entries), columns):
         cols = st.columns(columns, gap="medium")
         for col, (code, label, card, ok, note) in zip(cols, entries[start:start + columns]):
@@ -551,8 +537,7 @@ def stars_html(rating):
 
 
 def item_cards(items, key_prefix="item", on_add=None, columns=4, detail_page=None, ratings=None):
-    """Thẻ món lẻ: ảnh (hoặc biểu tượng nhóm món), nhóm món, tên, số sao, giá.
-    detail_page: trang chi tiết món (có thì bấm vào thẻ để mở, ?ma=<mã>); ratings: {mã: (điểm TB, số đánh giá)}."""
+    """Thẻ món lẻ; ratings: {mã: (điểm TB, số đánh giá)}."""
     ratings = ratings or {}
 
     def rating_line(code):
@@ -578,8 +563,7 @@ def detail_image(code, icon):
 
 
 def breadcrumb(crumbs):
-    """Thanh điều hướng "Trang chủ / Sản phẩm / ...". crumbs: [(nhãn, trang hoặc None, query_params hoặc None)];
-    mục cuối (trang đang xem) không bấm được."""
+    """crumbs: [(nhãn, trang hoặc None, query_params hoặc None)]; mục cuối không bấm được."""
     with st.container(key="breadcrumb", horizontal=True, vertical_alignment="center"):
         for n, (label, page, params) in enumerate(crumbs):
             if n:
@@ -592,7 +576,7 @@ def breadcrumb(crumbs):
 
 @lru_cache(maxsize=None)
 def _thumb_uri(code):
-    """Ảnh nhỏ (rộng 400px) của món cho hộp chi tiết trong thẻ combo; ảnh gốc nặng nên không nhúng nguyên."""
+    """Ảnh thu nhỏ của món (ảnh gốc quá nặng để nhúng)."""
     path = image_path(code)
     if path is None:
         return ""
@@ -605,7 +589,7 @@ def _thumb_uri(code):
 
 
 def _item_popover(pop_id, row, ratings):
-    """Hộp nhỏ chi tiết một món: ảnh, loại, tên, giá, số sao; bấm ra ngoài hoặc Esc để đóng."""
+    """Popover chi tiết một món."""
     thumb = _thumb_uri(row.item_id)
     pic = f'<img src="{thumb}" alt="">' if thumb else f'<div class="lcf-emoji">{CATEGORY_ICON.get(row.category, "🍽️")}</div>'
     avg, n = ratings.get(row.item_id, (None, 0))
@@ -619,9 +603,7 @@ def _item_popover(pop_id, row, ratings):
 
 def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, key_prefix="combo", on_add=None,
                 controls=None, open_items=False):
-    """Thẻ combo: tên, thành phần (gập lại, bấm mũi tên để xem), giá combo, giá lẻ gạch ngang, % tiết kiệm.
-    highlight: combo_id được viền vàng (combo của khách); extra_offer: ưu đãi riêng của khách;
-    open_items: mở sẵn phần thành phần (trang quản trị)."""
+    """Thẻ combo. highlight: combo được viền vàng; extra_offer: ưu đãi riêng; open_items: mở sẵn thành phần."""
     entries = []
     names = menu.set_index("item_id")["name"]
     for c in combo_list:
@@ -641,7 +623,7 @@ def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, k
             f'<span class="lcf-old">{vnd(lp)}</span><span class="lcf-save">-{1 - c.price / lp:.0%}</span></div>'
             f'</div></div>', ok, f"Chỉ áp dụng {combos.DAY_SHORT.get(c.day_type, '')}"))
     _card_grid(entries, columns, key_prefix, on_add, controls)
-    # Hộp chi tiết của mỗi món có trong các combo trên (mỗi món một hộp, dùng chung cho mọi thẻ)
+    # Mỗi món một popover, dùng chung cho mọi thẻ
     used = {item for c in combo_list for item, _ in c.items}
     if used:
         ratings = reviews.all_summaries()
@@ -650,7 +632,7 @@ def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, k
             for r in menu[menu["item_id"].isin(used)].itertuples()) + "</div>")
 
 
-# Thông tin liên hệ của cửa hàng giả định (không phải của doanh nghiệp thật)
+# Thông tin liên hệ giả định
 CONTACT = {
     "Địa chỉ": "Đường 3/2, Ninh Kiều, Cần Thơ",
     "Hotline": "1900 0000",
@@ -660,7 +642,6 @@ CONTACT = {
 
 
 def footer(about=""):
-    """Chân trang kiểu web bán hàng: thương hiệu | thực đơn | liên hệ, dải bản quyền bên dưới."""
     def title(text):
         html_block(f'<div class="lcf-f-title">{esc(text)}</div>')
 

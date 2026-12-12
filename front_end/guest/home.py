@@ -1,4 +1,4 @@
-"""Trang chủ (bố cục như trang chủ web La Che Fresca): banner, nhóm món, Dành cho bạn, combo khuyến mãi, thực đơn, cam kết."""
+"""Trang chủ: banner, nhóm món, Dành cho bạn, combo khuyến mãi, món lẻ."""
 import streamlit as st
 
 from back_end import combos
@@ -13,7 +13,6 @@ user = session.current_user()
 menu = session.menu()
 shown, combo_week = combos.displayed()
 
-# ---------- Banner ----------
 with st.container(key="hero"):
     left, right = st.columns([7, 5], vertical_alignment="center")
     with left:
@@ -32,12 +31,10 @@ with st.container(key="hero"):
     with right:
         ui.hero_art()
 
-# ---------- Nhóm món ----------
 ui.section_title("Thực đơn")
 ui.categories(menu)
 
-# ---------- Dành cho bạn ----------
-if user is not None and not session.is_admin(user):  # khách chưa đăng nhập không thấy mục này
+if user is not None and not session.is_admin(user):
     ui.section_title("Dành cho bạn")
     segment = session.user_segment(user)[0]
     if segment:
@@ -53,12 +50,10 @@ if user is not None and not session.is_admin(user):  # khách chưa đăng nhậ
             if c2.button("Chọn món", key="cta_profile", type="primary", width="stretch"):
                 st.switch_page(PAGES["account"])
 
-# ---------- Combo khuyến mãi (mọi combo đang áp dụng, xếp theo thứ tự cụm) ----------
 ui.section_title("Combo khuyến mãi" + (f" {combos.week_label(combo_week)}" if combo_week else ""))
 ui.combo_cards(sorted((c for c in shown if c.segment in SEGMENT_ORDER), key=lambda c: SEGMENT_ORDER.index(c.segment)),
                menu, key_prefix="combo", on_add=session.add_to_cart)
 
-# ---------- Thực đơn theo nhóm món ----------
 ratings = reviews.all_summaries()
 ui.section_title("Món lẻ")
 groups = list(GROUP_ICON)

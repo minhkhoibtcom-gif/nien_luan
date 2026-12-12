@@ -1,8 +1,4 @@
-"""Giỏ hàng và đặt hàng (như trang giỏ hàng của web La Che Fresca).
-
-Bên trái: các món trong giỏ, có ô chọn món để đặt, sửa số lượng, xóa. Bên phải: thông tin giao hàng
-(điền sẵn từ hồ sơ), phương thức thanh toán, tổng tiền các món được chọn. Đặt xong thì hiện box đánh giá.
-"""
+"""Giỏ hàng: chọn món để đặt, sửa số lượng, xóa; bên phải là thông tin giao hàng và tổng tiền."""
 import streamlit as st
 
 from back_end import orders
@@ -48,13 +44,13 @@ def show_cart():
                 c = st.columns(widths, vertical_alignment="center")
                 if r["available"]:
                     c[0].checkbox("Chọn", value=True, key=f"sel_{r['code']}", label_visibility="collapsed")
-                else:  # combo sai loại ngày / hết hạn: khóa ô chọn, khách xóa hoặc đợi đúng ngày
+                else:  # combo hết hạn: khóa ô chọn
                     st.session_state[f"sel_{r['code']}"] = False
                     c[0].checkbox("Chọn", key=f"sel_{r['code']}", disabled=True, label_visibility="collapsed",
                                   help=r["note"])
                 c[1].markdown(f"**{r['name']}**" + (f"  \n:red[{r['note']}]" if r["note"] else ""))
                 c[2].markdown(ui.vnd(r["price"]))
-                st.session_state[f"qty_{r['code']}"] = r["qty"]  # đồng bộ với giỏ (có thể vừa thêm món ở trang khác)
+                st.session_state[f"qty_{r['code']}"] = r["qty"]
                 c[3].number_input("Số lượng", min_value=1, max_value=orders.MAX_QTY, step=1,
                                   key=f"qty_{r['code']}", on_change=set_qty, args=(r["code"],),
                                   label_visibility="collapsed")
@@ -81,7 +77,6 @@ def show_cart():
             note = st.text_area("Ghi chú", max_chars=500, height=80)
             payment = st.radio("Phương thức thanh toán", list(orders.PAYMENT_LABEL), format_func=orders.PAYMENT_LABEL.get)
             st.divider()
-            # 1 hàng flex: chữ bên trái co lại được, số tiền không bao giờ xuống dòng (cả ký hiệu ₫)
             st.markdown(
                 "<div style='display:flex;justify-content:space-between;align-items:center;gap:.75rem'>"
                 f"<div style='min-width:0'>Tổng thanh toán<br><small>Đã chọn {len(selected)}/{len(rows)} món</small></div>"
@@ -94,19 +89,19 @@ def show_cart():
                 order_id = orders.place_order(user["user_id"], cart, [r["code"] for r in selected], {
                     "name": name, "phone": phone, "shipping_line": line, "shipping_commune": commune,
                     "shipping_province": province, "note": note, "payment_method": payment},
-                    segment=session.user_segment(user)[0])  # lưu cụm lúc đặt (thống kê đơn theo cụm)
+                    segment=session.user_segment(user)[0])
                 for r in selected:
                     for key in (f"qty_{r['code']}", f"sel_{r['code']}"):
                         st.session_state.pop(key, None)
-                st.session_state["rate_order"] = order_id  # app.py mở box đánh giá ở lần chạy sau
-                session.save_cart()  # món đã đặt được bỏ khỏi giỏ
+                st.session_state["rate_order"] = order_id
+                session.save_cart()
                 session.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {orders.order_code(order_id)}")
                 st.switch_page(session.PAGES["account"])
             except orders.OrderError as e:
                 st.error(str(e))
 
 
-# Không dùng st.stop(): thanh menu và chân trang (app.py) được vẽ sau khi trang chạy xong
+# Không dùng st.stop(): app.py còn vẽ thanh menu và chân trang sau trang này
 if rows:
     show_cart()
 else:

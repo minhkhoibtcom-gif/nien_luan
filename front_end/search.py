@@ -1,8 +1,5 @@
-"""Ô tìm món trên thanh đầu trang: vừa gõ vừa gợi ý các món có tên gần giống.
-
-Gợi ý chạy ngay trong trình duyệt (không phải chờ máy chủ) nên danh sách món được gửi kèm ô tìm. Cách so khớp
-(hàm search trong JS) giống hệt back_end.menu.search để gợi ý và trang kết quả luôn ra cùng một danh sách.
-- Bấm một gợi ý: mở trang chi tiết món. Bấm kính lúp hoặc Enter: mở trang Sản phẩm với từ khóa đã gõ.
+"""Ô tìm món trên thanh đầu trang, gợi ý ngay trong trình duyệt.
+Hàm search (JS) giống back_end.menu.search: sửa một bên thì sửa bên kia.
 """
 import streamlit as st
 

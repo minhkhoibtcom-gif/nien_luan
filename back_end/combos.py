@@ -1,15 +1,7 @@
-"""Combo theo tuần: mỗi cụm khẩu vị có 2 combo random từ các món mang tag yêu thích của cụm, admin duyệt.
+"""Combo theo tuần: mỗi cụm 2 combo (1 và 2 người) random từ món có tag yêu thích của cụm, admin duyệt.
 
-Quy trình mỗi tuần (khóa tuần ISO, vd "2026-W48", lưu ở cột month của bảng combos):
-1. Đầu tuần, nếu chưa có combo nào của tuần thì hệ thống tự random đề xuất (status = proposed).
-   Mỗi cụm 2 combo: 1 người và 2 người. Mỗi combo gồm món chính, món thêm / tráng miệng và thức uống đủ số người;
-   món được chọn ngẫu nhiên với trọng số = tỷ lệ nhóm món của cụm (vd cụm Gà cay hay gọi gà cay) x (1 + 3 x số tag
-   yêu thích của món), nên món hợp khẩu vị cụm dễ được chọn hơn; combo phải có ít nhất
-   MIN_FAV_TAGS tag yêu thích (hoặc đủ mọi tag yêu thích nếu cụm có ít hơn). Không dùng phần nhóm (xô gà).
-   Cùng tuần thì random ra cùng kết quả (hạt giống theo tuần + cụm); admin bấm "Random lại" để đổi.
-2. Giá combo = giá lẻ giảm 10%, làm tròn xuống giá đuôi 5.000₫ / 9.000₫ (charm_price).
-3. Admin duyệt (có thể sửa giá) -> active, áp dụng mọi ngày trong tuần. Chưa duyệt thì khách thấy combo đã duyệt
-   của tuần gần nhất; chưa từng duyệt thì thấy combo mặc định (random với hạt giống cố định, không lưu database).
+Khóa tuần ISO (vd "2026-W48") lưu ở cột month của bảng combos. Cùng tuần thì random ra cùng kết quả.
+Chưa duyệt thì khách thấy combo đã duyệt của tuần gần nhất, chưa từng duyệt thì thấy combo mặc định.
 """
 import hashlib
 import random
@@ -22,10 +14,10 @@ from back_end import db
 from back_end.menu import Combo, combo_people, current_items, list_price, load_menu
 from k_mean.model import GROUPS, SEGMENT_CODE, SEGMENT_ORDER, TAG_LABEL, item_groups, load_tags, trained
 
-DISCOUNT = 0.10        # mọi combo giảm 10% so với giá lẻ, rồi làm tròn xuống giá đuôi 5k / 9k (charm_price)
-PEOPLE = (1, 2)        # mỗi cụm 2 combo: 1 người và 2 người
+DISCOUNT = 0.10
+PEOPLE = (1, 2)
 MIN_FAV_TAGS = 2
-FAV_WEIGHT = 3         # trọng số chọn món = 1 + FAV_WEIGHT x số tag yêu thích của món
+FAV_WEIGHT = 3
 MAX_TRIES = 200
 DEFAULT_SEED = 2026
 DAY_SHORT = {"weekday": "Mọi ngày", "weekend": "Thứ 7–CN", "all": "Mọi ngày"}
@@ -81,7 +73,7 @@ def random_combos(segment, week, seed=None, model=None, menu=None, tags=None):
     item_fav = {i: [t for t in fav if i in tags.index and tags.loc[i, t] > 0] for i in menu["item_id"]}
     group_ok = ~menu["item_id"].map(lambda i: i in tags.index and tags.loc[i, "hinh_thuc:combo_nhom"] > 0)
     pool = {g: list(menu[(menu["group"] == g) & group_ok]["item_id"]) for g in menu["group"].unique()}
-    # Trọng số: tỷ lệ nhóm món của cụm (chia đều cho các món trong nhóm) x (1 + FAV_WEIGHT x số tag yêu thích)
+    # Trọng số món = tỷ lệ nhóm món của cụm x (1 + FAV_WEIGHT x số tag yêu thích)
     share = model.customers.groupby("Segment", observed=True)[GROUPS].mean().loc[segment]
     groups = item_groups(menu, tags)
     size = {g: sum(1 for v in groups.values() if v == g) for g in GROUPS}
@@ -156,7 +148,7 @@ def _now():
     return db.now().isoformat(" ")
 
 
-# combo đang hiển thị được nhớ tạm (đỡ truy vấn lặp lại khi database ở xa); ghi / duyệt combo thì xóa ngay
+# Nhớ tạm combo đang hiển thị; ghi / duyệt combo thì xóa
 CACHE_SECONDS = 60
 _displayed_cache = {}
 
@@ -234,9 +226,7 @@ def ensure_proposals(week=None):
 # ---------- Combo đang áp dụng cho khách ----------
 
 def displayed(today=None):
-    """(combo đang hiển thị, tuần của bộ combo hoặc None nếu dùng combo mặc định).
-    Ưu tiên combo đã duyệt của tuần này; chưa có thì combo đã duyệt của tuần gần nhất; chưa từng duyệt thì mặc định.
-    Chỉ xét combo theo tuần (khóa dạng 2026-W48); combo theo tháng của phiên bản cũ bị bỏ qua."""
+    """(combo đang hiển thị, tuần của bộ combo hoặc None nếu dùng combo mặc định)."""
     week = week_key(today)
     hit = _displayed_cache.get(week)
     if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
@@ -260,7 +250,6 @@ def get(combo_id, today=None):
 
 
 def is_available(combo, today=None):
-    """Combo tuần và combo mặc định đặt được mọi ngày (giữ kiểm tra cuối tuần cho dữ liệu cũ)."""
     return combo is not None and (combo.day_type != "weekend" or day_type(today) == "weekend")
 
 

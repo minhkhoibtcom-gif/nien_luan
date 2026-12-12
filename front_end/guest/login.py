@@ -1,4 +1,4 @@
-"""Đăng nhập: bên trái banner thương hiệu, bên phải thẻ form (như dangnhap.php của web)."""
+"""Trang đăng nhập."""
 import streamlit as st
 
 from back_end import auth
@@ -24,7 +24,7 @@ with right:
                 session.login_user(auth.login(email, password))
                 user = auth.get_user(st.session_state["user_id"])
                 if user["role"] == "admin":
-                    st.switch_page(PAGES["admin"])  # trang quản trị không hiện lời chào
+                    st.switch_page(PAGES["admin"])
                 session.flash("success", f"Xin chào {user['name']}!")
                 st.switch_page(PAGES["home"])
             except auth.AuthError as e:

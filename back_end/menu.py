@@ -1,15 +1,4 @@
-"""Thực đơn, lớp Combo và combo mặc định.
-
-Thực đơn (data/menu.csv): 37 món lẻ, mã món trùng với item_id trong newdata/item_vectors.csv (bộ tag dùng để
-gợi ý theo khẩu vị). Combo của app tạo riêng (combos.py), không nằm trong menu.
-Tên món là tên chung, giá là giá giả định khớp với tag giá (dưới 40.000₫ rẻ, dưới 100.000₫ trung bình).
-FASTBITE là tên cửa hàng giả định của đồ án.
-
-Combo được random mỗi tuần theo tag yêu thích của từng cụm khẩu vị (combos.py), admin duyệt rồi mới áp dụng.
-Giá lẻ của combo tính tự động từ menu.csv.
-Ảnh món: front_end/assets/products/<item_id>.(png|jpg|jpeg|webp), ảnh combo: front_end/assets/products/<combo_id>.*;
-chưa có ảnh thì dùng biểu tượng của nhóm món.
-"""
+"""Thực đơn (data/menu.csv, 37 món), lớp Combo, tìm món theo tên và ảnh món (front_end/assets/products/<mã>.*)."""
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -19,7 +8,7 @@ import pandas as pd
 
 from k_mean.model import read_table
 
-ROOT = Path(__file__).resolve().parent.parent  # thư mục gốc của dự án
+ROOT = Path(__file__).resolve().parent.parent
 MENU_FILE = ROOT / "data" / "menu.csv"
 IMAGE_DIR = ROOT / "front_end" / "assets" / "products"
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
@@ -29,12 +18,9 @@ CATEGORY_ICON = {
     "Gà giòn": "🍗", "Mì Ý": "🍝", "Cơm": "🍚", "Burger": "🍔",
     "Món thêm": "🍟", "Món phụ": "🍨", "Thức uống": "🥤",
 }
-# Nhóm lớn (cột group của menu.csv): món chính gồm gà giòn, mì Ý, cơm, burger;
-# món thêm = khoai, gà viên, salad, súp; món phụ = tráng miệng
 GROUP_ICON = {"Món chính": "🍗", "Món thêm": "🍟", "Món phụ": "🍨", "Thức uống": "🥤"}
-NOT_IN_COMBO = set()  # món chỉ bán lẻ, không đưa vào combo (menu hiện tại không có)
-# Mã món của menu cũ (57 món) -> món gần nhất của menu hiện tại. Đơn cũ trên database và combo đã lưu có mã cũ
-# được tính vào mã mới; mã không có ở đây và không còn trong menu.csv thì bị bỏ qua khi tính combo.
+NOT_IN_COMBO = set()  # món chỉ bán lẻ
+# Mã món của menu cũ -> món tương ứng của menu hiện tại (đơn cũ trong database còn mã cũ)
 MERGED_INTO = {
     **dict.fromkeys(["G01", "G02", "G03", "G04", "G06"], "ga_ran"),
     **dict.fromkeys(["G11", "G12", "G13"], "ga_ran_cay"),
@@ -51,7 +37,7 @@ MERGED_INTO = {
 
 
 # ---------- Tìm món theo tên ----------
-# Cùng cách so khớp với gợi ý trong trình duyệt (hàm search ở front_end/search.py): sửa một bên thì sửa bên kia.
+# Giống hàm search (JS) ở front_end/search.py: sửa một bên thì sửa bên kia.
 
 def plain(text):
     """Chữ thường, bỏ dấu tiếng Việt: tìm "ga gion" vẫn ra "Gà Giòn"."""
@@ -59,7 +45,6 @@ def plain(text):
     return re.sub("[\u0300-\u036f]", "", text)
 
 
-# Cách gọi khác của loại món: tìm "nước ngọt", "tráng miệng" vẫn ra đúng loại
 CATEGORY_WORDS = {"Thức uống": "nước ngọt đồ uống", "Món phụ": "tráng miệng", "Mì Ý": "spaghetti", "Gà giòn": "gà rán"}
 
 
@@ -96,12 +81,11 @@ def _token_score(token, word):
     if not allow:
         return None
     d = min(_distance(token, word), _distance(token, word[:len(token)]))
-    return 10 + d if d <= allow else None  # gõ sai chính tả
+    return 10 + d if d <= allow else None
 
 
 def search(query, menu):
-    """Các món khớp từ khóa, giống nhất đứng trước: mọi từ phải khớp tên món hoặc loại món, không phân biệt dấu.
-    Không có món nào khớp đúng chữ thì lấy các món gần giống (sai 1–2 ký tự)."""
+    """Các món khớp từ khóa (không phân biệt dấu, cho sai 1–2 ký tự), giống nhất đứng trước."""
     tokens = _words(query)
     if not tokens:
         return menu
@@ -128,18 +112,18 @@ class Combo:
     combo_id: str
     name: str
     segment: str
-    people: str            # cỡ phục vụ, hiển thị trên thẻ
+    people: str
     items: tuple           # ((item_id, số lượng), ...)
-    price: int             # giá combo
-    offer: str             # kiểu ưu đãi
-    reason: str            # căn cứ từ đặc điểm cụm / dữ liệu đơn hàng
+    price: int
+    offer: str
+    reason: str
     icon: str
-    day_type: str = "weekday"  # combo tuần áp dụng mọi ngày (weekend chỉ còn ở dữ liệu cũ)
+    day_type: str = "weekday"
     month: str | None = None  # khóa tuần, vd 2026-W48
     status: str = "active"
 
 
-# Ưu đãi kèm theo trạng thái của từng khách (Output, Feedback)
+# Ưu đãi giữ chân theo (còn đặt trong 30 ngày, mức hài lòng)
 RETENTION_OFFERS = {
     ("Yes", "Negative"): "Khảo sát góp ý kèm voucher xin lỗi 20.000₫.",
     ("No", "Positive"): "Voucher \"Nhớ bạn\" 30.000₫ cho đơn kế tiếp.",
@@ -148,12 +132,11 @@ RETENTION_OFFERS = {
 
 
 def load_menu(path=MENU_FILE):
-    return read_table(path)  # nhận cả CSV dùng dấu ; (lưu lại bằng Excel)
+    return read_table(path)
 
 
 def current_items(items, menu):
-    """((mã, số lượng), ...) theo thực đơn hiện tại: đổi mã đã gộp sang mã còn lại (cộng dồn số lượng),
-    bỏ món không còn trong thực đơn."""
+    """((mã, số lượng), ...) theo thực đơn hiện tại: đổi mã cũ sang mã mới, bỏ món không còn bán."""
     valid, out = set(menu["item_id"]), {}
     for item, qty in items:
         item = MERGED_INTO.get(item, item)

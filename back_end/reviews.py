@@ -1,9 +1,4 @@
-"""Đánh giá món ăn (sao + bình luận) trên trang chi tiết món.
-
-Quy tắc:
-- Chỉ khách đã đăng nhập và có ít nhất một đơn Hoàn tất chứa món đó (mua lẻ hoặc trong combo) mới đánh giá được.
-- Mỗi khách 1 đánh giá cho mỗi món: viết lại thì cập nhật đánh giá cũ; khách tự xóa được, admin xóa được mọi đánh giá.
-"""
+"""Đánh giá món: chỉ khách có đơn Hoàn tất chứa món mới đánh giá được, mỗi khách 1 đánh giá cho mỗi món."""
 from back_end import auth
 from back_end import db
 from back_end.menu import MERGED_INTO
@@ -16,12 +11,12 @@ class ReviewError(Exception):
 
 
 def _codes(item_id):
-    """Mã món và các mã cũ đã gộp vào món đó (đơn cũ có thể còn ghi mã cũ)."""
+    """Mã món và các mã cũ đã gộp vào món đó."""
     return [item_id] + [old for old, new in MERGED_INTO.items() if new == item_id]
 
 
 def has_bought(user_id, item_id):
-    """Khách có đơn Hoàn tất chứa món này không (order_items tách combo ra từng món nên tính cả món trong combo)."""
+    """Khách có đơn Hoàn tất chứa món này không (kể cả món trong combo)."""
     codes = _codes(item_id)
     with auth.connect() as conn:
         row = conn.execute(
@@ -51,7 +46,7 @@ def summary(reviews):
 
 
 def all_summaries():
-    """{mã món: (điểm trung bình, số đánh giá)} cho mọi món có đánh giá (1 truy vấn, dùng cho thẻ món)."""
+    """{mã món: (điểm trung bình, số đánh giá)} cho mọi món có đánh giá."""
     with auth.connect() as conn:
         rows = conn.execute("SELECT item_id, AVG(rating) AS avg, COUNT(*) AS n FROM reviews GROUP BY item_id").fetchall()
     return {r["item_id"]: (round(float(r["avg"]), 1), int(r["n"])) for r in rows}
@@ -82,7 +77,7 @@ def save_review(user_id, item_id, rating, comment=""):
 
 
 def delete_review(review_id, user_id=None):
-    """Xóa đánh giá: user_id = None (admin) xóa được mọi đánh giá, còn khách chỉ xóa đánh giá của mình."""
+    """Xóa đánh giá; user_id=None (admin) xóa được mọi đánh giá."""
     with auth.connect() as conn:
         if user_id is None:
             conn.execute("DELETE FROM reviews WHERE review_id = ?", (review_id,))

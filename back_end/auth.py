@@ -1,13 +1,7 @@
-"""Tài khoản người dùng của app: đăng ký, đăng nhập, hồ sơ.
-Lưu trong database PostgreSQL (Supabase) của db.py.
+"""Tài khoản: đăng ký, đăng nhập, hồ sơ, phiên đăng nhập.
 
-Quy tắc giống web bán sữa La Che Fresca:
-- Mật khẩu 8-72 ký tự, băm bằng scrypt (thư viện chuẩn Python), không lưu mật khẩu gốc.
-- Sai mật khẩu MAX_ATTEMPTS lần liên tiếp thì khóa tạm LOCK_MINUTES phút.
-- Thông báo lỗi đăng nhập chung chung, không cho biết email có tồn tại hay không.
-- Số điện thoại (nếu nhập) gồm 10 chữ số, bắt đầu bằng 0.
-- Giữ đăng nhập SESSION_DAYS ngày: mã phiên ngẫu nhiên nằm trong cookie trình duyệt, database chỉ lưu bản băm.
-Các thông tin hồ sơ (địa chỉ, thông tin cho mô hình phân khúc, số người thường đặt) đều không bắt buộc.
+- Mật khẩu băm bằng scrypt; sai MAX_ATTEMPTS lần liên tiếp thì khóa LOCK_MINUTES phút.
+- Phiên đăng nhập: mã ngẫu nhiên trong cookie, database chỉ lưu bản băm.
 """
 import hashlib
 import json
@@ -25,17 +19,14 @@ LOCK_MINUTES = 15
 PASSWORD_MIN, PASSWORD_MAX = 8, 72
 SESSION_DAYS = 7
 
-# Cột hồ sơ được sửa trong trang Tài khoản (đều không bắt buộc)
 CONTACT_FIELDS = ["name", "phone", "address_line", "address_commune", "address_province"]
-# Khách tự khai cho mô hình cụm khẩu vị: nhóm món hay gọi (danh sách k_mean.model.GROUPS).
-# Các cột tuổi, thu nhập... của mô hình Gen Z cũ vẫn còn trong bảng nhưng không còn sửa ở đây.
 SURVEY_FIELDS = ["taste_groups"]
 
 class AuthError(Exception):
-    """Lỗi hiển thị được cho người dùng (dữ liệu không hợp lệ, sai mật khẩu...)."""
+    """Lỗi hiển thị được cho người dùng."""
 
 
-connect = db.connect  # orders.py, combos.py dùng auth.connect()
+connect = db.connect
 _connect = db.connect
 
 
@@ -148,7 +139,7 @@ def all_customers():
 
 
 def update_profile(user_id, values):
-    """Lưu hồ sơ. Ô bỏ trống lưu NULL; chỉ họ tên là bắt buộc (đã có từ lúc đăng ký)."""
+    """Lưu hồ sơ; ô bỏ trống lưu NULL, chỉ họ tên là bắt buộc."""
     data = {k: values.get(k) for k in CONTACT_FIELDS + SURVEY_FIELDS}
     for k in CONTACT_FIELDS:
         data[k] = (data[k] or "").strip() or None
@@ -190,14 +181,14 @@ def ensure_admin(email, password, name="Quản trị viên"):
             (name, email.strip().lower(), hash_password(password), _now().isoformat(" ")))
 
 
-# ---------- Phiên đăng nhập (giữ đăng nhập khi tải lại trang) ----------
+# ---------- Phiên đăng nhập ----------
 
 def _token_hash(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def create_session(user_id):
-    """Tạo mã phiên mới cho user, trả về mã gốc (để ghi vào cookie). Xóa luôn các phiên đã hết hạn."""
+    """Tạo mã phiên mới, trả về mã gốc để ghi vào cookie."""
     token = secrets.token_urlsafe(32)
     now = _now()
     with _connect() as conn:

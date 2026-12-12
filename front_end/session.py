@@ -7,10 +7,10 @@ from back_end import orders
 from back_end.menu import load_menu, retention_offer
 from k_mean.model import SELECTABLE_GROUPS, predict_shares, trained
 
-# Trang của app (app.py gán khi khởi tạo st.navigation) để các trang gọi st.page_link / st.switch_page
+# Trang của app (app.py gán) cho st.page_link / st.switch_page
 PAGES = {}
 
-MIN_ORDER_ITEMS = 2  # từ 2 phần món đã đặt thì xếp cụm theo đơn hàng, ít hơn thì theo nhóm món khách tự chọn
+MIN_ORDER_ITEMS = 2  # từ 2 phần món đã đặt thì xếp cụm theo đơn hàng
 SOURCE_ORDERS, SOURCE_SELF = "đơn hàng", "tự chọn"
 IGNORED_ORDER_GROUPS = {"nuoc"}
 
@@ -20,7 +20,7 @@ def _train_model():
     return trained()
 
 
-# Vòng tròn xoay giữa màn hình (không kèm chữ) trong lúc huấn luyện mô hình lần đầu
+# Vòng xoay trong lúc huấn luyện mô hình lần đầu
 _SPINNER = """
 <style>
 @keyframes fb-spin { to { transform: rotate(360deg); } }
@@ -57,7 +57,7 @@ def init_admin():
     """Tạo tài khoản admin lần đầu. Đổi email/mật khẩu trong .streamlit/secrets.toml, mục [admin]."""
     try:
         cfg = dict(st.secrets.get("admin", {}))
-    except Exception:  # chưa có file secrets.toml
+    except Exception:
         cfg = {}
     auth.ensure_admin(cfg.get("email", "admin@.com"), cfg.get("password", "Admin@123"))
 
@@ -66,7 +66,7 @@ SESSION_COOKIE = "fb_session"
 
 
 def login_user(user_id):
-    """Đăng nhập trong phiên Streamlit hiện tại và hẹn ghi cookie để F5 / mở lại trình duyệt vẫn đăng nhập."""
+    """Đăng nhập và hẹn ghi cookie phiên."""
     st.session_state["user_id"] = user_id
     token = auth.create_session(user_id)
     st.session_state["_session_token"] = token
@@ -74,8 +74,7 @@ def login_user(user_id):
 
 
 def sync_cookie():
-    """Ghi hoặc xóa cookie phiên trong trình duyệt (Streamlit chỉ đọc được cookie nên ghi bằng JavaScript).
-    Gọi ở mỗi lần chạy app; chỉ vẽ khi có việc cần làm (sau đăng nhập / đăng xuất)."""
+    """Ghi hoặc xóa cookie phiên bằng JavaScript (Streamlit chỉ đọc được cookie)."""
     if "_cookie" not in st.session_state:
         return
     token = st.session_state.pop("_cookie")
@@ -87,7 +86,7 @@ document.cookie = "{SESSION_COOKIE}={token or ''}; path=/; max-age={age}; SameSi
 
 
 def _restore_login():
-    """Phiên Streamlit mới (F5, mở tab mới): đăng nhập lại từ cookie nếu mã phiên còn hạn. Chỉ thử một lần mỗi phiên."""
+    """Phiên Streamlit mới: đăng nhập lại từ cookie nếu mã phiên còn hạn."""
     if st.session_state.get("_cookie_checked"):
         return
     st.session_state["_cookie_checked"] = True
@@ -118,11 +117,9 @@ def chosen_groups(user):
 
 
 def user_taste(user, counts=None):
-    """(tỷ lệ nhóm món, nguồn) của khách: từ MIN_ORDER_ITEMS phần món đã đặt thì tính theo đơn hàng, không thì
-    chia đều các nhóm khách tự chọn; không có gì thì (None, None).
-    Khi tính theo đơn hàng, bỏ nhóm nước uống: đơn nào cũng có nước cho từng người (nhất là combo), trong khi khách
-    trong dữ liệu review gần như không nhắc tới nước, nên giữ lại sẽ làm lệch tỷ lệ.
-    counts: kết quả orders.group_counts đã tính sẵn (trang quản trị), để khỏi truy vấn lại."""
+    """(tỷ lệ nhóm món, nguồn): theo đơn hàng nếu đủ MIN_ORDER_ITEMS phần món, không thì chia đều các nhóm
+    khách tự chọn; không có gì thì (None, None).
+    Bỏ nước uống khi tính theo đơn: combo nào cũng có nước, còn review gần như không nhắc tới nước."""
     counts = orders.group_counts(user["user_id"]) if counts is None else counts
     groups = {g: q for g, q in counts["groups"].items() if g not in IGNORED_ORDER_GROUPS}
     n = sum(groups.values())
@@ -135,9 +132,7 @@ def user_taste(user, counts=None):
 
 
 def user_segment(user, counts=None):
-    """(tên cụm hoặc None, nguồn xếp cụm: "đơn hàng" / "tự chọn" / None).
-    Số món mỗi lần gọi lấy trung vị của dữ liệu (combo tách thành nhiều món nên số món trong đơn không so được
-    với số món khách nhắc trong review)."""
+    """(tên cụm hoặc None, nguồn xếp cụm)."""
     shares, source = user_taste(user, counts)
     if shares is None:
         return None, None
@@ -145,15 +140,13 @@ def user_segment(user, counts=None):
 
 
 def user_offer(user, segment, behavior=None):
-    """(combo chính, ưu đãi riêng hoặc None) cho khách đã có nhóm; ưu đãi theo việc còn đặt món trong 30 ngày
-    và mức hài lòng."""
+    """(combo chính, ưu đãi giữ chân hoặc None) cho khách đã có nhóm."""
     b = behavior or orders.behavior(user["user_id"])
     return combos.pick_for(segment), retention_offer(b["output"], b["feedback"])
 
 
 def cart():
-    """Giỏ hàng của phiên. Khách đã đăng nhập: lần đầu trong phiên nạp giỏ đã lưu trong database (nên tải lại trang
-    hay đăng nhập máy khác vẫn còn); mọi thay đổi được ghi lại bởi save_cart() ở cuối mỗi lần chạy (app.py)."""
+    """Giỏ hàng của phiên; lần đầu nạp giỏ đã lưu của khách từ database."""
     user_id = st.session_state.get("user_id")
     if user_id and st.session_state.get("_cart_owner") != user_id:
         saved = auth.load_cart(user_id)
@@ -175,7 +168,7 @@ def save_cart():
 
 
 def add_to_cart(code, label):
-    """Nút Thêm vào giỏ: chưa đăng nhập thì chuyển sang trang đăng nhập (như web)."""
+    """Nút Thêm vào giỏ: chưa đăng nhập thì chuyển sang trang đăng nhập."""
     if current_user() is None:
         flash("warning", "Vui lòng đăng nhập để thêm món vào giỏ hàng.")
         st.switch_page(PAGES["login"])
@@ -188,7 +181,7 @@ def add_to_cart(code, label):
 
 @st.dialog("Đánh giá đơn hàng", dismissible=False)
 def rating_dialog(order_id):
-    """Box đánh giá 1-5 sao cho cả đơn; hiện ngay sau khi đặt hàng hoặc khi bấm Đánh giá trong Đơn hàng của tôi."""
+    """Hộp đánh giá 1–5 sao cho cả đơn."""
     order = orders.get_order(order_id)
     st.markdown(f"Đơn **{orders.order_code(order_id)}** · {sum(i['quantity'] for i in order['items'])} món · "
                 f"{order['total_amount']:,}₫".replace(",", "."))
@@ -201,7 +194,7 @@ def rating_dialog(order_id):
             st.error("Vui lòng chọn số sao.")
             return
         try:
-            orders.rate_order(current_user()["user_id"], order_id, stars + 1, comment)  # chỉ đánh giá đơn của mình
+            orders.rate_order(current_user()["user_id"], order_id, stars + 1, comment)
             flash("success", "Cảm ơn bạn đã đánh giá!")
         except orders.OrderError as e:
             flash("error", str(e))
@@ -231,13 +224,13 @@ def require_admin():
 
 
 def redirect_if_logged_in():
-    """Trang đăng nhập / đăng ký: đã đăng nhập thì về trang chủ (như web)."""
+    """Trang đăng nhập / đăng ký: đã đăng nhập thì về trang chủ."""
     if current_user() is not None:
         st.switch_page(PAGES["home"])
 
 
 def flash(kind, message):
-    """Thông báo hiện ở lần chạy sau (giống flash của web), dùng khi chuyển trang."""
+    """Thông báo hiện ở lần chạy sau (dùng khi chuyển trang)."""
     st.session_state.setdefault("_flash", []).append((kind, message))
 
 
@@ -249,6 +242,6 @@ def show_flash():
 def logout():
     auth.delete_session(st.session_state.get("_session_token"))
     st.session_state.clear()
-    st.session_state["_cookie_checked"] = True  # cookie cũ vẫn còn trong st.context.cookies của phiên này
-    st.session_state["_cookie"] = None          # xóa cookie ở lần chạy sau
+    st.session_state["_cookie_checked"] = True  # st.context.cookies vẫn còn cookie cũ
+    st.session_state["_cookie"] = None
     flash("success", "Bạn đã đăng xuất.")

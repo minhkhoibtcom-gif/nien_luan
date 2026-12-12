@@ -1,22 +1,17 @@
-"""Tài khoản của tôi (như hoso.php của web): thông tin cá nhân, món hay gọi, đơn hàng, nhóm và combo gợi ý.
-
-Mọi ô đều không bắt buộc (trừ họ tên đã có từ lúc đăng ký). Nhóm khẩu vị tính theo đơn hàng khi khách đã đặt
-từ session.MIN_ORDER_ITEMS phần món; chưa đủ thì theo các nhóm món khách tự chọn; bỏ trống thì chưa xếp nhóm.
-"""
+"""Tài khoản: thông tin cá nhân, món hay gọi, đổi mật khẩu, đơn hàng của tôi."""
 import streamlit as st
 
 from back_end import auth
 from back_end import orders
 from front_end import session
 from front_end import ui
-from back_end import combos
 from k_mean.model import GROUP_LABEL, SELECTABLE_GROUPS
 
 user = session.require_login()
 
 ui.breadcrumb([("Trang chủ", session.PAGES["home"], None), ("Tài khoản", None, None)])
 ui.hero(f"Xin chào, {user['name']}",
-        f"{user['email']} · Thành viên từ {user['created_at'][8:10]}/{user['created_at'][5:7]}/{user['created_at'][:4]}",
+        f"Thành viên từ {user['created_at'][8:10]}/{user['created_at'][5:7]}/{user['created_at'][:4]}",
         ["Quản trị viên"] if session.is_admin(user) else [])
 st.write("")
 
@@ -35,8 +30,6 @@ with left:
         st.markdown("#### Món bạn hay gọi")
         groups = st.multiselect("Bạn hay gọi những món gì?", SELECTABLE_GROUPS, default=session.chosen_groups(user),
                                 format_func=GROUP_LABEL.get, placeholder="Chọn một hoặc vài nhóm món...")
-        st.caption("Không bắt buộc. Khi bạn đã đặt từ vài món, hệ thống tự xếp nhóm khẩu vị theo đơn hàng; "
-                   "chưa có đơn thì dùng các món bạn chọn ở đây. Bỏ trống thì chưa có combo gợi ý riêng.")
         saved = st.form_submit_button("Lưu thông tin", type="primary")
 
     if saved:
@@ -63,10 +56,7 @@ with left:
                 except auth.AuthError as e:
                     st.error(str(e))
 
-segment, source = session.user_segment(user)
-combo, extra = session.user_offer(user, segment) if segment else (None, None)
 with right:
-    # ---------- Đơn hàng của tôi ----------
     st.markdown("#### Đơn hàng của tôi")
     my_orders = orders.user_orders(user["user_id"])
     if not my_orders:
@@ -97,9 +87,3 @@ with right:
                 except orders.OrderError as e:
                     session.flash("error", str(e))
                 st.rerun()
-
-if segment is not None:
-    ui.section_title("Combo khuyến mãi cho bạn")
-    st.caption(f"Nhóm khẩu vị của bạn: **{segment}** (theo {source}).")
-    ui.combo_cards(combos.for_segment(segment), session.menu(), highlight=combo.combo_id if combo else None,
-                   extra_offer=extra, key_prefix="acc", on_add=session.add_to_cart)

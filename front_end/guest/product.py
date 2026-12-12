@@ -1,9 +1,4 @@
-"""Trang chi tiết món (/mon?ma=<mã món>): ảnh lớn, loại món, tên, số sao, giá, thêm vào giỏ,
-đánh giá và bình luận của khách đã mua, món cùng loại.
-
-Đánh giá: chỉ khách có đơn Hoàn tất chứa món mới viết được; mỗi khách 1 đánh giá / món (viết lại = cập nhật),
-khách tự xóa được, admin xóa được mọi đánh giá (back_end/reviews.py).
-"""
+"""Trang chi tiết món (/mon?ma=<mã món>): thông tin món, đánh giá của khách đã mua, món cùng loại."""
 import streamlit as st
 
 from back_end import orders
@@ -36,7 +31,6 @@ avg, n_reviews, star_counts = reviews.summary(all_reviews)
 ui.breadcrumb([("Trang chủ", PAGES["home"], None), ("Sản phẩm", PAGES["products"], None),
                (item["category"], PAGES["products"], {"danh-muc": item["category"]}), (item["name"], None, None)])
 
-# ---------- Thông tin món ----------
 left, right = st.columns([1, 1.25], gap="large")
 with left:
     ui.detail_image(code, icon)
@@ -61,7 +55,6 @@ with right:
         except orders.OrderError as e:
             st.toast(str(e), icon=":material/error:")
 
-# ---------- Đánh giá từ khách hàng ----------
 ui.section_title("Đánh giá từ khách hàng")
 summary_col, form_col = st.columns([1, 1.6], gap="large")
 with summary_col:
@@ -82,7 +75,7 @@ with form_col:
     else:
         mine = reviews.user_review(user["user_id"], code)
         bought = mine is not None or reviews.has_bought(user["user_id"], code)
-        if bought:  # chưa mua thì không hiện form (chỉ khách có đơn Hoàn tất chứa món mới đánh giá được)
+        if bought:  # chỉ khách có đơn Hoàn tất chứa món mới đánh giá được
             st.markdown("**Đánh giá của bạn**" if mine else "**Viết đánh giá**")
             with st.form(f"review_{code}", clear_on_submit=False, border=True):
                 stars = st.feedback("stars", key=f"rv_stars_{code}",
@@ -123,7 +116,6 @@ if all_reviews:
             st.rerun()
     ui.pager_bar(page, pages, f"reviews_{code}")
 
-# ---------- Món cùng loại ----------
 related = menu[(menu["category"] == item["category"]) & (menu["item_id"] != code)].head(RELATED)
 if not related.empty:
     ui.section_title("Món cùng loại")

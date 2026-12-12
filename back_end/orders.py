@@ -1,15 +1,7 @@
-"""Giỏ hàng, đặt hàng, trạng thái đơn và đánh giá (luồng giống web bán sữa La Che Fresca, bỏ phần tồn kho / HSD).
+"""Giỏ hàng, đặt hàng, trạng thái đơn, đánh giá đơn và số liệu hành vi của khách.
 
-- Giỏ hàng nằm trong st.session_state["cart"]: {mã món hoặc mã combo: số lượng}; phải đăng nhập mới thêm được.
-  Giỏ được lưu theo tài khoản trong cột users.cart (session.cart / session.save_cart), nên tải lại trang vẫn còn.
-- Đặt hàng: chỉ đặt các món được chọn; giá lấy lại từ thực đơn lúc đặt (không tin giá ở giao diện).
-- Trạng thái: pending (Chờ xác nhận) -> shipping (Đang giao) -> completed (Hoàn tất); pending/shipping -> cancelled.
-  Khách hủy được đơn đang chờ xác nhận; admin chuyển trạng thái.
-- Đánh giá: 1-5 sao cho cả đơn (dịch vụ), hiện ngay sau khi đặt; bỏ qua thì đánh giá sau trong "Đơn hàng của tôi".
-
-Khẩu vị của khách cho mô hình cụm: số phần mỗi nhóm món đã đặt (group_counts), từ các đơn chưa hủy.
-Output (còn đặt trong 30 ngày) và Feedback (sao TB >= POSITIVE_STARS) dùng để chọn ưu đãi giữ chân khách.
-Thái độ / Ý định đặt tiếp (thang 1–7) vẫn được tính để hiển thị ở trang quản trị.
+Giỏ hàng: {mã món hoặc mã combo: số lượng}, lưu theo tài khoản.
+Trạng thái: pending -> shipping -> completed; pending/shipping -> cancelled.
 """
 import re
 from collections import defaultdict
@@ -25,7 +17,7 @@ from k_mean.model import item_groups
 
 ACTIVE_DAYS = 30
 POSITIVE_STARS = 4
-INTENTION_BY_RECENT = {0: 3.0, 1: 4.5}   # số đơn trong ACTIVE_DAYS ngày -> Ý định đặt tiếp; từ 2 đơn -> 6
+INTENTION_BY_RECENT = {0: 3.0, 1: 4.5}
 INTENTION_FREQUENT = 6.0
 MAX_QTY = 100
 
@@ -55,8 +47,8 @@ def catalog(today=None):
 
 
 def availability(code, today=None):
-    """(đặt được không, ghi chú) cho một mã trong giỏ: combo chỉ đặt được đúng loại ngày của nó."""
-    if code in set(load_menu()["item_id"]):  # món lẻ đặt được mọi ngày
+    """(đặt được không, ghi chú) cho một mã trong giỏ."""
+    if code in set(load_menu()["item_id"]):
         return True, ""
     combo = combos.get(code, today)
     if combo is None:
@@ -66,7 +58,7 @@ def availability(code, today=None):
     return True, ""
 
 
-# ---------- Giỏ hàng (thao tác trên dict trong session) ----------
+# ---------- Giỏ hàng ----------
 
 def cart_add(cart, code, qty=1, today=None):
     if code not in catalog(today):
@@ -78,14 +70,13 @@ def cart_add(cart, code, qty=1, today=None):
 
 
 def cart_rows(cart, today=None):
-    """Danh sách món trong giỏ kèm tên, đơn giá, thành tiền và có đặt được hôm nay không.
-    Combo đã hết hạn (sang tháng mới) được giữ lại nhưng khóa, để khách tự xóa."""
+    """Các dòng của giỏ: tên, đơn giá, thành tiền, đặt được không (combo hết hạn bị khóa để khách tự xóa)."""
     cat = catalog(today)
     rows = []
     for code, qty in list(cart.items()):
         ok, note = availability(code, today)
         if code not in cat:
-            if ok:  # món lẻ không còn trong thực đơn
+            if ok:
                 del cart[code]
                 continue
             rows.append({"code": code, "name": f"Combo {code}", "price": 0, "qty": qty, "subtotal": 0,
@@ -129,8 +120,7 @@ def order_item_rows(picked, today=None):
 # ---------- Đặt hàng ----------
 
 def place_order(user_id, cart, selected, form, segment=None, today=None):
-    """Tạo đơn từ các món được chọn trong giỏ; trả về order_id. Món đã đặt được bỏ khỏi giỏ.
-    segment: cụm của khách lúc đặt (lưu lại để tạo combo tháng sau)."""
+    """Tạo đơn từ các món được chọn trong giỏ, trả về order_id; món đã đặt được bỏ khỏi giỏ."""
     name = (form.get("name") or "").strip()
     phone = (form.get("phone") or "").strip()
     line = (form.get("shipping_line") or "").strip()
@@ -151,7 +141,7 @@ def place_order(user_id, cart, selected, form, segment=None, today=None):
     if not picked:
         raise OrderError("Vui lòng chọn ít nhất một món để đặt hàng.")
 
-    cat = catalog(today)  # giá lấy lại từ thực đơn / combo đang áp dụng, không tin giá ở giao diện
+    cat = catalog(today)  # lấy lại giá, không tin giá ở giao diện
     for code in picked:
         ok, why = availability(code, today)
         if code not in cat or not ok:
@@ -172,7 +162,7 @@ def place_order(user_id, cart, selected, form, segment=None, today=None):
             " combo_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(order_id, r["code"], r["name"], r["quantity"], r["unit_price"], r["line_total"], r["combo_id"],
               r["combo_name"], r["combo_qty"]) for r in lines])
-    for code in picked:  # chỉ bỏ những món vừa đặt, món chưa chọn vẫn giữ trong giỏ
+    for code in picked:
         del cart[code]
     return order_id
 

@@ -1,12 +1,7 @@
 """Tạo tài khoản khách để test (mặc định 100), xóa được bằng --delete.
 
-Mỗi tài khoản lấy khẩu vị của một khách ngẫu nhiên trong dataset review (data/taste/, khách đã được xếp cụm):
-- Món hay gọi (tự chọn) = các nhóm món khách đó đã nhắc.
-- 1–3 đơn Hoàn tất gồm chính các món khách đó đã nhắc trong review (món có trong menu), đánh giá theo số sao
-  trung bình các review của khách. Nhờ vậy app xếp cụm cho tài khoản theo đơn hàng.
-
-Ghi vào database PostgreSQL (Supabase) cấu hình trong mục [postgres] của .streamlit/secrets.toml.
-Email dạng khach001@test.local, cùng mật khẩu TEST_PASSWORD bên dưới.
+Mỗi tài khoản lấy khẩu vị của một khách ngẫu nhiên trong data/taste/: nhóm món hay gọi và 1–3 đơn Hoàn tất
+gồm các món khách đó đã nhắc. Email dạng khach001@test.local.
 
     python scripts/seed_test_accounts.py            # tạo 100 tài khoản (bỏ qua email đã có)
     python scripts/seed_test_accounts.py 30         # tạo 30 tài khoản
@@ -21,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được back_end/, k_mean/, front_end/ khi chạy file trực tiếp
+sys.path.insert(0, str(ROOT))
 
 from back_end import auth
 from back_end import combos
@@ -90,9 +85,8 @@ def create(n):
 
 
 def status_orders():
-    """Thêm 3–4 đơn cho mỗi trạng thái Chờ xác nhận, Đang giao, Đã hủy (đơn Hoàn tất đã có từ lúc tạo tài khoản),
-    đặt bởi các tài khoản test ngẫu nhiên. Đơn chờ / đang giao là đơn hôm nay; đơn hủy trong 1–20 ngày trước."""
-    from front_end import session  # user_segment dùng được ngoài Streamlit
+    """Thêm 3–4 đơn Chờ xác nhận, Đang giao, Đã hủy cho các tài khoản test ngẫu nhiên."""
+    from front_end import session
     rng = random.Random()
     users = [u for u in auth.all_customers() if u["email"].endswith(f"@{DOMAIN}")]
     if not users:

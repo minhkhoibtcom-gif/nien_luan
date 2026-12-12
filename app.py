@@ -1,12 +1,4 @@
-"""App phân khúc khách hàng cho cửa hàng đồ ăn nhanh FASTBITE (tên giả định), bố cục theo web bán sữa La Che Fresca.
-Chạy: python -m streamlit run app.py
-
-Các trang: front_end/guest/ (khách), front_end/admin/ (quản trị).
-- Trang chủ: ai cũng xem được; khách đã điền thông tin thấy mục "Dành cho bạn" (combo theo nhóm khách).
-- Đăng nhập, Đăng ký: chỉ hiện khi chưa đăng nhập (bố cục 2 cột như trang đăng nhập của web).
-- Tài khoản: thông tin cá nhân + thông tin để xếp nhóm (đều không bắt buộc), nhóm và combo gợi ý.
-- Quản trị: chỉ admin; các trang phân tích của niên luận và danh sách tài khoản khách hàng.
-"""
+"""Web đặt đồ ăn FASTBITE. Chạy: python -m streamlit run app.py"""
 import streamlit as st
 
 from back_end import db
@@ -36,26 +28,23 @@ session.PAGES.update(home=home, login=login, register=register, account=account,
 
 user = session.current_user()
 session.sync_cookie()
-# Luôn đăng ký đủ các trang (menu ẩn, thanh trên cùng tự vẽ) để st.switch_page tới được mọi trang;
-# quyền xem do từng trang kiểm tra (session.require_login / require_admin).
+# Đăng ký đủ các trang để st.switch_page tới được; quyền xem do từng trang kiểm tra.
 page = st.navigation([home, products, product, login, register, account, admin, cart], position="hidden")
 
 auth_page = page.url_path in (login.url_path, register.url_path)
 navbar = (st.container(key="navbar", horizontal=True, horizontal_alignment="distribute",
                        vertical_alignment="center") if not auth_page else None)
 session.show_flash()
-search.go(products, product)  # khách vừa tìm món ở ô tìm trên thanh đầu trang
+search.go(products, product)
 
-# Box đánh giá ngay sau khi đặt hàng (front_end/guest/cart.py đặt cờ rate_order)
 if user is not None and st.session_state.get("rate_order"):
     session.rating_dialog(st.session_state["rate_order"])
 
 page.run()
 
-# Vẽ thanh trên cùng sau khi trang chạy xong để số món trong giỏ cập nhật ngay khi vừa thêm
+# Vẽ thanh trên cùng sau khi trang chạy để số món trong giỏ cập nhật ngay
 if navbar is not None:
     with navbar:
-        # 3 nhóm: logo | liên kết | lời chào + nút; mỗi nhóm rộng vừa nội dung nên chữ không bị cắt
         if ui.brand_button():
             st.switch_page(home)
         with st.container(key="nav_links_user" if user is not None else "nav_links", horizontal=True, width="content",
@@ -75,7 +64,6 @@ if navbar is not None:
                 if st.button("Đăng ký", type="primary"):
                     st.switch_page(register)
             else:
-                # Header có 5 liên kết nên không còn chỗ cho lời chào: tên khách hiện khi rê chuột vào nút
                 if st.button("Đăng xuất", help=f"Đang đăng nhập: {user['name']}"):
                     session.logout()
                     st.switch_page(home)
@@ -84,4 +72,4 @@ if not auth_page:
     ui.footer(about="Đồ án niên luận: phân khúc khách hàng đặt đồ ăn online bằng K-Means (7 cụm khẩu vị), "
               "gợi ý combo khuyến mãi cho từng nhóm khách.")
 
-session.save_cart()  # giỏ hàng thay đổi trong lần chạy này thì ghi vào database
+session.save_cart()

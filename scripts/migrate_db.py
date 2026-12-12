@@ -10,9 +10,7 @@ Chạy từ thư mục gốc:
     venv\\Scripts\\python scripts\\migrate_db.py            # chép (database mới phải đang trống)
     venv\\Scripts\\python scripts\\migrate_db.py --check    # chỉ so số dòng hai bên, không ghi gì
 
-Script tạo bảng trên database mới (giống app), chép 7 bảng giữ nguyên mã (user_id, order_id...), đặt lại bộ đếm
-mã tự tăng, bật RLS, rồi so số dòng. Database cũ chỉ được đọc. Không in chuỗi kết nối hay mật khẩu.
-Chép xong: đổi [postgres] url sang chuỗi "Transaction pooler" (cổng 6543) của project mới, xóa mục [postgres_new],
+Chép xong: đổi [postgres] url sang chuỗi "Transaction pooler" (cổng 6543) của project mới, xóa [postgres_new]
 và sửa Secrets trên Streamlit Cloud giống vậy.
 """
 import re
@@ -23,9 +21,9 @@ from pathlib import Path
 import psycopg
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # để import được back_end/ khi chạy file trực tiếp
+sys.path.insert(0, str(ROOT))
 
-# Thứ tự chép: bảng cha trước bảng con (khóa ngoại)
+# Bảng cha trước bảng con
 TABLES = ["users", "orders", "order_items", "combos", "combo_items", "sessions", "reviews"]
 IDENTITY = {"users": "user_id", "orders": "order_id", "order_items": "line_id", "reviews": "review_id"}
 
@@ -72,7 +70,7 @@ def compare(old, new):
 
 
 def main():
-    from back_end.db import NEW_USER_COLUMNS, SCHEMA  # cấu trúc bảng giống hệt app
+    from back_end.db import NEW_USER_COLUMNS, SCHEMA
 
     old_url, new_url = load_urls()
     print(f"Cũ : {where(old_url)}\nMới: {where(new_url)}")

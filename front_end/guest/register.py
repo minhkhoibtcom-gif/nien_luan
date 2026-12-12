@@ -1,4 +1,4 @@
-"""Đăng ký: cùng bố cục với trang đăng nhập (như dangky.php của web). Đăng ký xong tự đăng nhập."""
+"""Trang đăng ký; đăng ký xong tự đăng nhập."""
 import streamlit as st
 
 from back_end import auth

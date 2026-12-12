@@ -1,9 +1,4 @@
-"""Trang Sản phẩm: toàn bộ món lẻ (không có combo). Cột trái: danh mục; cột phải: số món, sắp xếp, lưới thẻ món.
-
-Danh mục = các loại món trong menu.csv (Gà giòn, Mì Ý, Cơm, Burger, Món thêm, Món phụ, Thức uống).
-Danh mục và từ khóa nằm trên URL (?danh-muc=...&tim=...) nên tải lại trang (F5) vẫn giữ; từ khóa đến từ
-ô tìm trên thanh đầu trang (front_end/search.py).
-"""
+"""Trang Sản phẩm: lọc món lẻ theo danh mục và từ khóa (?danh-muc=...&tim=... trên URL), sắp xếp."""
 import streamlit as st
 
 from front_end import session
@@ -15,7 +10,7 @@ ALL = "Tất cả"
 SORTS = ["Mặc định", "Giá tăng dần", "Giá giảm dần", "Tên A–Z"]
 
 menu = session.menu()
-categories = list(dict.fromkeys(menu["category"]))  # giữ thứ tự trong menu.csv
+categories = list(dict.fromkeys(menu["category"]))
 query = st.query_params.get("tim", "").strip()[:60]
 found = search(query, menu) if query else menu
 category = st.query_params.get("danh-muc", ALL)
