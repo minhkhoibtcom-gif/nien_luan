@@ -361,7 +361,6 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-review-head {{ display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }}
 .lcf-review-name {{ font-weight: 700; color: {INK}; }}
 .lcf-review-date {{ color: #8a8f98; font-size: .82rem; }}
-.lcf-bought {{ font-size: .75rem; color: #2a9d8f; background: #e6f4f1; border-radius: 999px; padding: .05rem .5rem; }}
 .lcf-review-text {{ margin-top: .25rem; color: {INK}; white-space: pre-wrap; }}
 
 /* Thành phần combo bấm được: mở hộp nhỏ chi tiết món (popover của trình duyệt, không chuyển trang, không tải lại) */

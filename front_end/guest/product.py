@@ -113,7 +113,6 @@ if all_reviews:
         ui.html_block(
             f'<div class="lcf-review"><div class="lcf-review-head">'
             f'<span class="lcf-review-name">{ui.esc(r["name"])}</span>{ui.stars_html(r["rating"])}'
-            f'<span class="lcf-bought">✓ Đã mua hàng</span>'
             f'<span class="lcf-review-date">{date[8:10]}/{date[5:7]}/{date[:4]}{edited}</span></div>'
             + (f'<div class="lcf-review-text">{ui.esc(r["comment"])}</div>' if r["comment"] else "")
             + '</div>')
