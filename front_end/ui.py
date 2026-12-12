@@ -5,15 +5,19 @@ Các khối Streamlit được đặt key (st.container(key=...)) để CSS nh�
 """
 import base64
 import html
+import io
 import mimetypes
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import streamlit as st
+from PIL import Image
 
 from back_end import combos
 from back_end import db
-from back_end.menu import CATEGORY_ICON, GROUP_ICON, MENU_SOURCE, combo_lines, image_path, list_price
+from back_end import reviews
+from back_end.menu import CATEGORY_ICON, GROUP_ICON, MENU_SOURCE, image_path, list_price
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 LOGO = ASSETS / "logo.png"
@@ -359,6 +363,24 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-review-date {{ color: #8a8f98; font-size: .82rem; }}
 .lcf-bought {{ font-size: .75rem; color: #2a9d8f; background: #e6f4f1; border-radius: 999px; padding: .05rem .5rem; }}
 .lcf-review-text {{ margin-top: .25rem; color: {INK}; white-space: pre-wrap; }}
+
+/* Thành phần combo bấm được: mở hộp nhỏ chi tiết món (popover của trình duyệt, không chuyển trang, không tải lại) */
+.lcf-combo li button {{ all: unset; cursor: pointer; border-bottom: 1px dashed #c9b79c; }}
+.lcf-combo li button:hover, .lcf-combo li button:focus-visible {{ color: {RED}; border-bottom-color: {RED}; }}
+.lcf-pop {{ width: min(320px, 90vw); padding: 0; border: none; border-radius: 14px; overflow: hidden; color: {INK};
+  box-shadow: 0 18px 48px rgba(43, 45, 66, .28); font-family: inherit; }}
+.lcf-pop::backdrop {{ background: rgba(43, 45, 66, .35); }}
+.lcf-pop img {{ width: 100%; height: 180px; object-fit: cover; display: block; }}
+.lcf-pop .lcf-emoji {{ height: 140px; }}
+.lcf-pop-body {{ padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .35rem; }}
+.lcf-pop-body .lcf-badge {{ align-self: flex-start; margin: 0; }}
+.lcf-pop-name {{ font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.25rem; line-height: 1.2; }}
+.lcf-pop-price {{ font-family: "Baloo 2", sans-serif; color: {RED}; font-weight: 800; font-size: 1.2rem; }}
+.lcf-pop-meta {{ font-size: .85rem; color: #6c757d; }}
+.lcf-pop-close {{ position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, .92); color: {INK}; font-size: 1.2rem; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }}
+.lcf-pop-close:hover {{ color: {RED}; }}
 </style>
 """
 
@@ -569,15 +591,44 @@ def breadcrumb(crumbs):
                 st.markdown(f'<span class="lcf-crumb-current">{esc(label)}</span>', unsafe_allow_html=True)
 
 
+@lru_cache(maxsize=None)
+def _thumb_uri(code):
+    """Ảnh nhỏ (rộng 400px) của món cho hộp chi tiết trong thẻ combo; ảnh gốc nặng nên không nhúng nguyên."""
+    path = image_path(code)
+    if path is None:
+        return ""
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        im.thumbnail((400, 400))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=80, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _item_popover(pop_id, row, ratings):
+    """Hộp nhỏ chi tiết một món: ảnh, loại, tên, giá, số sao; bấm ra ngoài hoặc Esc để đóng."""
+    thumb = _thumb_uri(row.item_id)
+    pic = f'<img src="{thumb}" alt="">' if thumb else f'<div class="lcf-emoji">{CATEGORY_ICON.get(row.category, "🍽️")}</div>'
+    avg, n = ratings.get(row.item_id, (None, 0))
+    rating = f'{stars_html(avg)} {avg:.1f} ({n} đánh giá)' if n else "Chưa có đánh giá"
+    return (f'<div class="lcf-pop" id="{pop_id}" popover>'
+            f'<button class="lcf-pop-close" popovertarget="{pop_id}" popovertargetaction="hide" aria-label="Đóng">×</button>'
+            f'{pic}<div class="lcf-pop-body"><span class="lcf-badge">{esc(row.category)}</span>'
+            f'<div class="lcf-pop-name">{esc(row.name)}</div><div class="lcf-pop-price">{vnd(row.price)}</div>'
+            f'<div class="lcf-pop-meta">{rating}</div></div></div>')
+
+
 def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, key_prefix="combo", on_add=None,
                 controls=None, open_items=False):
     """Thẻ combo: tên, thành phần (gập lại, bấm mũi tên để xem), giá combo, giá lẻ gạch ngang, % tiết kiệm.
     highlight: combo_id được viền vàng (combo của khách); extra_offer: ưu đãi riêng của khách;
     open_items: mở sẵn phần thành phần (trang quản trị)."""
     entries = []
+    names = menu.set_index("item_id")["name"]
     for c in combo_list:
         lp = list_price(c, menu)
-        lines = "".join(f"<li>{esc(x)}</li>" for x in combo_lines(c, menu))
+        lines = "".join(f'<li><button type="button" popovertarget="pop-{key_prefix}-{item}">{qty} {esc(names[item])}'
+                        f'</button></li>' for item, qty in c.items if item in names)
         offer = (f'<div class="lcf-offer"><b>Dành riêng cho bạn:</b> {esc(extra_offer)}</div>'
                  if extra_offer and c.combo_id == highlight else "")
         cls = "lcf-card lcf-combo lcf-highlight" if c.combo_id == highlight else "lcf-card lcf-combo"
@@ -591,6 +642,13 @@ def combo_cards(combo_list, menu, highlight=None, extra_offer=None, columns=4, k
             f'<span class="lcf-old">{vnd(lp)}</span><span class="lcf-save">-{1 - c.price / lp:.0%}</span></div>'
             f'</div></div>', ok, f"Chỉ áp dụng {combos.DAY_SHORT.get(c.day_type, '')}"))
     _card_grid(entries, columns, key_prefix, on_add, controls)
+    # Hộp chi tiết của mỗi món có trong các combo trên (mỗi món một hộp, dùng chung cho mọi thẻ)
+    used = {item for c in combo_list for item, _ in c.items}
+    if used:
+        ratings = reviews.all_summaries()
+        html_block('<div class="lcf-pops">' + "".join(
+            _item_popover(f"pop-{key_prefix}-{r.item_id}", r, ratings)
+            for r in menu[menu["item_id"].isin(used)].itertuples()) + "</div>")
 
 
 # Thông tin liên hệ của cửa hàng giả định (không phải của doanh nghiệp thật)

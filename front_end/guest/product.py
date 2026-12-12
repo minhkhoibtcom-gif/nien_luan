@@ -1,4 +1,4 @@
-"""Trang chi tiết món (/mon?ma=<mã món>): ảnh lớn, giá, đặc điểm (tag món), cụm khách hợp khẩu vị, thêm vào giỏ,
+"""Trang chi tiết món (/mon?ma=<mã món>): ảnh lớn, loại món, tên, số sao, giá, thêm vào giỏ,
 đánh giá và bình luận của khách đã mua, món cùng loại.
 
 Đánh giá: chỉ khách có đơn Hoàn tất chứa món mới viết được; mỗi khách 1 đánh giá / món (viết lại = cập nhật),
@@ -11,16 +11,10 @@ from back_end import reviews
 from back_end.menu import CATEGORY_ICON
 from front_end import session
 from front_end import ui
-from k_mean.model import SEGMENT_ORDER, TAG_LABEL, load_tags
 
 PAGES = session.PAGES
 REVIEWS_PER_PAGE = 5
 RELATED = 4
-
-
-@st.cache_data(show_spinner=False)
-def item_tags():
-    return load_tags()
 
 
 menu = session.menu()
@@ -47,25 +41,13 @@ left, right = st.columns([1, 1.25], gap="large")
 with left:
     ui.detail_image(code, icon)
 with right:
-    tags = item_tags()
-    features = ([TAG_LABEL[t] for t in tags.columns if t in TAG_LABEL and not t.startswith("hinh_thuc:")
-                 and tags.loc[code, t] > 0] if code in tags.index else [])
-    model = session.load_model()
-    item_fav = {s: [t for t in model.favorites[s] if code in tags.index and tags.loc[code, t] > 0]
-                for s in SEGMENT_ORDER}
-    fits = sorted((s for s in SEGMENT_ORDER if item_fav[s]), key=lambda s: -len(item_fav[s]))[:3]
     rating_text = (f'{ui.stars_html(avg)} <b>{avg:.1f}</b> · {n_reviews} đánh giá' if n_reviews
                    else "Chưa có đánh giá")
     ui.html_block(
         f'<span class="lcf-badge">{ui.esc(item["category"])}</span>'
         f'<div class="lcf-detail-name">{ui.esc(item["name"])}</div>'
         f'<div class="lcf-detail-meta">{rating_text}</div>'
-        f'<div class="lcf-detail-price">{ui.vnd(item["price"])}</div>'
-        f'<div class="lcf-detail-meta">'
-        f'🍽️ Nhóm món: <b>{ui.esc(item["group"])}</b><br>'
-        + (f'🏷️ Đặc điểm: <b>{ui.esc(", ".join(features))}</b><br>' if features else "")
-        + (f'👥 Hợp khẩu vị: <b>{ui.esc(", ".join(fits))}</b><br>' if fits else "")
-        + '✅ Tình trạng: <b style="color:#2a9d8f">Còn hàng</b></div>')
+        f'<div class="lcf-detail-price">{ui.vnd(item["price"])}</div>')
     st.write("")
     q, add = st.columns([1, 2], vertical_alignment="bottom")
     qty = q.number_input("Số lượng", min_value=1, max_value=orders.MAX_QTY, value=1, step=1, key=f"qty_{code}")
