@@ -76,7 +76,7 @@ if navbar is not None:
                     st.switch_page(home)
 
 if not auth_page:
-    ui.footer(about="Đồ án niên luận: phân khúc khách hàng đặt đồ ăn online bằng K-Means (7 cụm khẩu vị), "
+    ui.footer(about="Đồ án niên luận: phân khúc khách hàng đặt đồ ăn online bằng k-means (7 cụm khẩu vị), "
               "gợi ý combo khuyến mãi cho từng nhóm khách.")
 
 session.save_cart()

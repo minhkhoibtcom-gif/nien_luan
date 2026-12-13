@@ -95,8 +95,8 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
   .st-key-nav_search_box {{ width: 100% !important; }}
 }}
 
-/* Ẩn nút link cạnh tiêu đề */
-[data-testid="stHeaderActionElements"] {{ display: none !important; }}
+/* Ẩn nút link cạnh tiêu đề và ô đọc cookie */
+[data-testid="stHeaderActionElements"], .st-key-fb_cookie_reader {{ display: none !important; }}
 
 /* Banner */
 .st-key-hero, .lcf-hero {{

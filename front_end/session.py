@@ -85,12 +85,27 @@ document.cookie = "{SESSION_COOKIE}={token or ''}; path=/; max-age={age}; SameSi
 </script>""", unsafe_allow_javascript=True)
 
 
+# Streamlit Cloud lọc cookie của app khỏi request tới máy chủ (st.context.cookies rỗng),
+# nên đọc cookie bằng JavaScript trên trình duyệt rồi gửi về Python.
+_cookie_reader = st.components.v2.component("fb_cookie_reader", js="""
+export default function({ data, setStateValue }) {
+  const m = document.cookie.match(new RegExp("(?:^|; )" + data + "=([^;]*)"));
+  setStateValue("token", m ? decodeURIComponent(m[1]) : "");
+}
+""")
+
+
 def _restore_login():
     """Phiên Streamlit mới: đăng nhập lại từ cookie nếu mã phiên còn hạn."""
     if st.session_state.get("_cookie_checked"):
         return
-    st.session_state["_cookie_checked"] = True
     token = st.context.cookies.get(SESSION_COOKIE)
+    if not token:
+        value = _cookie_reader(key="fb_cookie_reader", data=SESSION_COOKIE, on_token_change=lambda: None).token
+        if value is None:  # JavaScript chưa gửi về; app tự chạy lại khi có kết quả
+            return
+        token = value if isinstance(value, str) else ""
+    st.session_state["_cookie_checked"] = True
     user_id = auth.session_user(token)
     if user_id:
         st.session_state["user_id"] = user_id

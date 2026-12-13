@@ -216,7 +216,7 @@ def create_session(user_id):
 
 def session_user(token):
     """user_id của mã phiên còn hạn, không có thì None."""
-    if not token or len(token) > 100:
+    if not isinstance(token, str) or not token or len(token) > 100:
         return None
     with _connect() as conn:
         row = conn.execute("SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at >= ?",
