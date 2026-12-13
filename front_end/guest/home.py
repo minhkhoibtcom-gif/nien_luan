@@ -18,7 +18,7 @@ with st.container(key="hero"):
     with left:
         ui.html_block('<span class="lcf-badge">Gà giòn · Mì Ý · Burger · Giao nhanh</span>'
                       '<h1>Đồ ăn nhanh nóng hổi,<br>combo hợp túi tiền cho mọi nhà</h1>')
-        b1, b2, _ = st.columns([1.3, 1.3, 2])
+        b1, b2, _ = st.columns([1.3, 1.3, 2], vertical_alignment="center")
         if user is None:
             if b1.button("Đăng ký ngay", type="primary", width="stretch"):
                 st.switch_page(PAGES["register"])

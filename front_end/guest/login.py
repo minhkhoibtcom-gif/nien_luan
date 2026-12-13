@@ -26,6 +26,7 @@ with right:
                 if user["role"] == "admin":
                     st.switch_page(PAGES["admin"])
                 session.flash("success", f"Xin chào {user['name']}!")
+                st.session_state["ask_taste"] = True
                 st.switch_page(PAGES["home"])
             except auth.AuthError as e:
                 st.error(str(e))

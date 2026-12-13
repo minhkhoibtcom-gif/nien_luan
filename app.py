@@ -37,8 +37,15 @@ navbar = (st.container(key="navbar", horizontal=True, horizontal_alignment="dist
 session.show_flash()
 search.go(products, product)
 
-if user is not None and st.session_state.get("rate_order"):
+if st.session_state.get("_confirm"):
+    session.confirm_dialog()
+elif user is not None and st.session_state.get("rate_order"):
     session.rating_dialog(st.session_state["rate_order"])
+elif st.session_state.get("ask_taste"):
+    if session.needs_taste_prompt(user):
+        session.taste_dialog()
+    else:
+        st.session_state.pop("ask_taste", None)
 
 page.run()
 

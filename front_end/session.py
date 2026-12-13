@@ -5,7 +5,7 @@ from back_end import auth
 from back_end import combos
 from back_end import orders
 from back_end.menu import load_menu, retention_offer
-from k_mean.model import SELECTABLE_GROUPS, predict_shares, trained
+from k_mean.model import GROUP_LABEL, SELECTABLE_GROUPS, predict_shares, trained
 
 # Trang của app (app.py gán) cho st.page_link / st.switch_page
 PAGES = {}
@@ -177,6 +177,65 @@ def add_to_cart(code, label):
         st.toast(f"Đã thêm \"{label}\" vào giỏ hàng.", icon=":material/shopping_cart:")
     except orders.OrderError as e:
         st.toast(str(e), icon=":material/error:")
+
+
+def ask_confirm(message, action, *args, label="Đồng ý", rerun=True):
+    """Hỏi lại trước thao tác xóa / hủy / bỏ: action(*args) chỉ chạy khi người dùng bấm đồng ý.
+    Trong hàm on_click thì truyền rerun=False (Streamlit tự chạy lại sau callback)."""
+    st.session_state["_confirm"] = dict(message=message, label=label, action=action, args=args)
+    if rerun:
+        st.rerun()
+
+
+def confirm_dialog():
+    c = st.session_state["_confirm"]
+
+    @st.dialog("Xác nhận", dismissible=False)
+    def show():
+        st.markdown(c["message"])
+        b1, b2 = st.columns(2)
+        if b1.button(c["label"], type="primary", width="stretch", key="confirm_yes"):
+            st.session_state.pop("_confirm", None)
+            c["action"](*c["args"])
+            st.rerun()
+        if b2.button("Không", width="stretch", key="confirm_no"):
+            st.session_state.pop("_confirm", None)
+            st.rerun()
+
+    show()
+
+
+def needs_taste_prompt(user):
+    """Hỏi món yêu thích khi khách chưa chọn, chưa đủ đơn để xếp cụm và chưa tick "Không nhắc lại"."""
+    if user is None or is_admin(user) or user.get("taste_prompt_off") or chosen_groups(user):
+        return False
+    return user_taste(user)[0] is None
+
+
+@st.dialog("Bạn thích món gì?", dismissible=False)
+def taste_dialog():
+    """Hộp chọn nhóm món yêu thích, hiện ngay sau khi đăng ký / đăng nhập."""
+    user = current_user()
+    st.markdown("Chọn vài nhóm món bạn hay gọi để FASTBITE gợi ý combo hợp khẩu vị. "
+                "Bạn có thể đổi lại bất cứ lúc nào trong trang Tài khoản.")
+    groups = st.pills("Nhóm món", SELECTABLE_GROUPS, selection_mode="multi", format_func=GROUP_LABEL.get,
+                      key="taste_pick", label_visibility="collapsed")
+    stop = st.checkbox("Không nhắc lại", key="taste_stop")
+    c1, c2 = st.columns(2)
+    if c1.button("Lưu", type="primary", width="stretch"):
+        try:
+            auth.save_taste_groups(user["user_id"], groups)
+        except auth.AuthError as e:
+            st.error(str(e))
+            return
+        st.session_state.pop("ask_taste", None)
+        flash("success", "Đã lưu món yêu thích. Xem combo gợi ý ở mục Dành cho bạn.")
+        st.rerun()
+    if c2.button("Bỏ qua", width="stretch"):
+        if stop:
+            auth.turn_off_taste_prompt(user["user_id"])
+        st.session_state.pop("ask_taste", None)
+        st.rerun()
 
 
 @st.dialog("Đánh giá đơn hàng", dismissible=False)

@@ -32,6 +32,10 @@ def remove(code):
         st.session_state.pop(key, None)
 
 
+def ask_remove(code, name):
+    session.ask_confirm(f"Xóa **{name}** khỏi giỏ hàng?", remove, code, label="Xóa", rerun=False)
+
+
 def show_cart():
     left, right = st.columns([8, 4], gap="large")
     with left:
@@ -56,7 +60,7 @@ def show_cart():
                                   label_visibility="collapsed")
                 c[4].markdown(f"**{ui.vnd(r['price'] * r['qty'])}**")
                 c[5].button("", key=f"del_{r['code']}", icon=":material/delete:", help="Xóa khỏi giỏ",
-                            on_click=remove, args=(r["code"],))
+                            on_click=ask_remove, args=(r["code"], r["name"]))
         if st.button("Tiếp tục chọn món", icon=":material/arrow_back:"):
             st.switch_page(session.PAGES["home"])
 

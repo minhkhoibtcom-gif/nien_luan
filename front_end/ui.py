@@ -95,6 +95,9 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
   .st-key-nav_search_box {{ width: 100% !important; }}
 }}
 
+/* Ẩn nút link cạnh tiêu đề */
+[data-testid="stHeaderActionElements"] {{ display: none !important; }}
+
 /* Banner */
 .st-key-hero, .lcf-hero {{
   background: linear-gradient(135deg, #fff1e6 0%, #ffffff 55%, #fff6d6 100%);

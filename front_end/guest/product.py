@@ -12,6 +12,11 @@ REVIEWS_PER_PAGE = 5
 RELATED = 4
 
 
+def delete_review(review_id, user_id, message):
+    reviews.delete_review(review_id, user_id)
+    session.flash("success", message)
+
+
 menu = session.menu()
 code = st.query_params.get("ma", "")
 found = menu[menu["item_id"] == code]
@@ -92,9 +97,9 @@ with form_col:
                 except reviews.ReviewError as e:
                     st.error(str(e))
             if mine and st.button("Xóa đánh giá của tôi", icon=":material/delete:", key=f"rv_del_{code}"):
-                reviews.delete_review(mine["review_id"], user["user_id"])
-                session.flash("success", "Đã xóa đánh giá của bạn.")
-                st.rerun()
+                session.ask_confirm("Xóa đánh giá của bạn cho món này? Đánh giá đã xóa không khôi phục được.",
+                                    delete_review, mine["review_id"], user["user_id"], "Đã xóa đánh giá của bạn.",
+                                    label="Xóa")
 
 if all_reviews:
     st.write("")
@@ -111,9 +116,8 @@ if all_reviews:
             + '</div>')
         if admin and st.button("Xóa đánh giá này", key=f"rv_admin_del_{r['review_id']}", icon=":material/delete:",
                                type="tertiary"):
-            reviews.delete_review(r["review_id"])
-            session.flash("success", f"Đã xóa đánh giá của {r['name']}.")
-            st.rerun()
+            session.ask_confirm(f"Xóa đánh giá của **{r['name']}**? Đánh giá đã xóa không khôi phục được.",
+                                delete_review, r["review_id"], None, f"Đã xóa đánh giá của {r['name']}.", label="Xóa")
     ui.pager_bar(page, pages, f"reviews_{code}")
 
 related = menu[(menu["category"] == item["category"]) & (menu["item_id"] != code)].head(RELATED)

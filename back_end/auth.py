@@ -161,6 +161,21 @@ def update_profile(user_id, values):
         conn.execute(f"UPDATE users SET {sets} WHERE user_id = ?", (*data.values(), user_id))
 
 
+def save_taste_groups(user_id, groups):
+    """Lưu nhóm món yêu thích chọn ở hộp hỏi sau khi đăng nhập."""
+    value = ",".join(g for g in groups if g in SELECTABLE_GROUPS)
+    if not value:
+        raise AuthError("Vui lòng chọn ít nhất một nhóm món.")
+    with _connect() as conn:
+        conn.execute("UPDATE users SET taste_groups = ?, profile_updated_at = ? WHERE user_id = ?",
+                     (value, _now().isoformat(" "), user_id))
+
+
+def turn_off_taste_prompt(user_id):
+    with _connect() as conn:
+        conn.execute("UPDATE users SET taste_prompt_off = TRUE WHERE user_id = ?", (user_id,))
+
+
 def change_password(user_id, old, new, confirm):
     user = get_user(user_id)
     if not user or not verify_password(old, user["password_hash"]):

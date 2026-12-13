@@ -1,4 +1,6 @@
 """Tài khoản: thông tin cá nhân, món hay gọi, đổi mật khẩu, đơn hàng của tôi."""
+import html
+
 import streamlit as st
 
 from back_end import auth
@@ -59,6 +61,14 @@ with left:
 with right:
     st.markdown("#### Đơn hàng của tôi")
     my_orders = orders.user_orders(user["user_id"])
+
+    def cancel(order_id):
+        try:
+            orders.cancel_order(user["user_id"], order_id)
+            session.flash("success", f"Đã hủy đơn hàng {orders.order_code(order_id)}.")
+        except orders.OrderError as e:
+            session.flash("error", str(e))
+
     if not my_orders:
         st.caption("Bạn chưa có đơn hàng nào.")
     for o in my_orders:
@@ -75,15 +85,13 @@ with right:
             b1, b2, b3 = st.columns([2, 1.3, 1.3], vertical_alignment="center")
             b1.markdown(f"<span class='lcf-price'>{ui.vnd(o['total_amount'])}</span>", unsafe_allow_html=True)
             if o["rating"]:
-                b2.markdown(f"<span style='color:#f6aa1c'>{'★' * o['rating']}{'☆' * (5 - o['rating'])}</span>",
-                            unsafe_allow_html=True, help=o["rating_comment"] or None)
+                tip = f" title='Góp ý: {html.escape(o['rating_comment'], quote=True)}'" if o["rating_comment"] else ""
+                b2.markdown(f"<span style='color:#f6aa1c;white-space:nowrap'{tip}>"
+                            f"{'★' * o['rating']}{'☆' * (5 - o['rating'])}</span>", unsafe_allow_html=True)
             elif o["status"] != "cancelled" and b2.button("Đánh giá", key=f"rate_{o['order_id']}", width="stretch"):
                 st.session_state["rate_order"] = o["order_id"]
                 st.rerun()
             if o["status"] == "pending" and b3.button("Hủy đơn", key=f"cancel_{o['order_id']}", width="stretch"):
-                try:
-                    orders.cancel_order(user["user_id"], o["order_id"])
-                    session.flash("success", f"Đã hủy đơn hàng {orders.order_code(o['order_id'])}.")
-                except orders.OrderError as e:
-                    session.flash("error", str(e))
-                st.rerun()
+                session.ask_confirm(f"Hủy đơn **{orders.order_code(o['order_id'])}** "
+                                    f"({ui.vnd(o['total_amount'])})? Đơn đã hủy không đặt lại được.",
+                                    cancel, o["order_id"], label="Hủy đơn")

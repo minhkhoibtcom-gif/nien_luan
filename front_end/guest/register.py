@@ -25,8 +25,9 @@ with right:
         if submitted:
             try:
                 session.login_user(auth.register(name, email, password, confirm, phone))
-                session.flash("success", "Đăng ký thành công! Chọn món bạn hay gọi để nhận gợi ý combo (không bắt buộc).")
-                st.switch_page(PAGES["account"])
+                session.flash("success", "Đăng ký thành công!")
+                st.session_state["ask_taste"] = True
+                st.switch_page(PAGES["home"])
             except auth.AuthError as e:
                 st.error(str(e))
         st.markdown("<p style='text-align:center;margin:1rem 0 .3rem'>Đã có tài khoản?</p>", unsafe_allow_html=True)

@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS users (
     taste_groups     TEXT,     -- nhóm món khách tự chọn "hay gọi" (k_mean.model.GROUPS, cách nhau dấu phẩy)
     channel          TEXT,     -- không còn dùng (kênh mua, trước đây khách tự chọn)
     cart             TEXT,     -- giỏ hàng đang chọn (JSON {mã món / mã combo: số lượng}), giữ khi tải lại trang
+    taste_prompt_off BOOLEAN DEFAULT FALSE,  -- khách tick "Không nhắc lại" ở hộp chọn món yêu thích
     profile_updated_at TEXT
 );
 
@@ -153,7 +154,7 @@ CREATE TABLE IF NOT EXISTS combo_items (
     PRIMARY KEY (combo_id, item_id)
 );
 """
-NEW_USER_COLUMNS = {"taste_groups": "TEXT", "channel": "TEXT", "cart": "TEXT"}
+NEW_USER_COLUMNS = {"taste_groups": "TEXT", "channel": "TEXT", "cart": "TEXT", "taste_prompt_off": "BOOLEAN DEFAULT FALSE"}
 
 
 # ---------- Dòng kết quả ----------

@@ -168,11 +168,15 @@ with content:
         st.caption("Mỗi cụm có 2 combo (1 người và 2 người) chọn ngẫu nhiên từ món hợp khẩu vị cụm; combo phải có ít nhất "
                    f"{combos.MIN_FAV_TAGS} tag yêu thích. Giá = giá lẻ giảm {combos.DISCOUNT:.0%}, làm tròn xuống đuôi 5k/9k.")
 
-        if st.button("Random lại đề xuất", icon=":material/casino:",
-                     help="Thay các đề xuất chưa duyệt của tuần; combo đã duyệt giữ nguyên"):
+        def regenerate(week):
             combos.regenerate(week)
             session.flash("success", "Đã random lại đề xuất combo tuần này.")
-            st.rerun()
+
+        if st.button("Random lại đề xuất", icon=":material/casino:",
+                     help="Thay các đề xuất chưa duyệt của tuần; combo đã duyệt giữ nguyên"):
+            session.ask_confirm("Thay toàn bộ đề xuất **chưa duyệt** của tuần này bằng bộ mới? "
+                                "Giá đã sửa ở các đề xuất này sẽ mất; combo đã duyệt giữ nguyên.",
+                                regenerate, week, label="Random lại")
 
         menu = session.menu()
         all_week = combos.week_combos(week)
@@ -184,6 +188,10 @@ with content:
             st.rerun()
         STATUS_TEXT = {"proposed": "🕒 Chờ duyệt", "active": "✅ Đang áp dụng", "rejected": "❌ Đã bỏ"}
         by_id = {c.combo_id: c for c in all_week}
+
+        def reject(combo_id, name):
+            combos.reject(combo_id)
+            session.flash("success", f"Đã bỏ {name}.")
 
         def combo_controls(combo_id):
             c = by_id[combo_id]
@@ -199,8 +207,8 @@ with content:
                 session.flash("success", f"Đã duyệt {c.name}.")
                 st.rerun()
             if c.status == "proposed" and b2.button("Bỏ", key=f"no_{combo_id}", width="stretch"):
-                combos.reject(combo_id)
-                st.rerun()
+                session.ask_confirm(f"Bỏ combo **{c.name}**? Combo sẽ không hiện cho khách "
+                                    "(vẫn có thể bấm Duyệt lại sau).", reject, combo_id, c.name, label="Bỏ combo")
 
         if all_week:
             ui.combo_cards(all_week, menu, columns=3, key_prefix="admin_combo", controls=combo_controls,
@@ -211,6 +219,13 @@ with content:
     # ---------- Đơn hàng ----------
     ORDERS_PER_PAGE = 10
     ACTION_LABEL = {"shipping": "Xác nhận & giao", "completed": "Hoàn tất", "cancelled": "Hủy đơn"}
+
+    def set_status(order_id, nxt):
+        try:
+            orders.set_status(order_id, nxt)
+            session.flash("success", f"Đơn {orders.order_code(order_id)}: {orders.STATUS_LABEL[nxt]}.")
+        except orders.OrderError as e:
+            session.flash("error", str(e))
     if section == "Đơn hàng":
         counts, revenue = orders.order_stats()
         if st.session_state.get("order_status") not in ["all"] + list(orders.STATUS_LABEL):
@@ -267,12 +282,12 @@ with content:
                     for col, nxt in zip(bcols, nexts):
                         if col.button(ACTION_LABEL[nxt], key=f"st_{o['order_id']}_{nxt}", width="stretch",
                                       type="secondary" if nxt == "cancelled" else "primary"):
-                            try:
-                                orders.set_status(o["order_id"], nxt)
-                                session.flash("success", f"Đơn {orders.order_code(o['order_id'])}: "
-                                                        f"{orders.STATUS_LABEL[nxt]}.")
-                            except orders.OrderError as e:
-                                session.flash("error", str(e))
+                            if nxt == "cancelled":
+                                session.ask_confirm(f"Hủy đơn **{orders.order_code(o['order_id'])}** của "
+                                                    f"{o['name']} ({ui.vnd(o['total_amount'])})? Đơn đã hủy không "
+                                                    "chuyển lại trạng thái khác được.",
+                                                    set_status, o["order_id"], nxt, label="Hủy đơn")
+                            set_status(o["order_id"], nxt)
                             st.rerun()
 
         ui.pager_bar(page, pages, "orders", align="left")
