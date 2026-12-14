@@ -51,9 +51,6 @@ with right:
     q, add = st.columns([1, 2], vertical_alignment="bottom")
     qty = q.number_input("Số lượng", min_value=1, max_value=orders.MAX_QTY, value=1, step=1, key=f"qty_{code}")
     if add.button("Thêm vào giỏ hàng", type="primary", icon=":material/add_shopping_cart:", width="stretch"):
-        if user is None:
-            session.flash("warning", "Vui lòng đăng nhập để thêm món vào giỏ hàng.")
-            st.switch_page(PAGES["login"])
         try:
             orders.cart_add(session.cart(), code, qty)
             st.toast(f"Đã thêm {qty} \"{item['name']}\" vào giỏ hàng.", icon=":material/shopping_cart:")

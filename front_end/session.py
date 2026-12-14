@@ -1,4 +1,7 @@
 """Phần dùng chung giữa các trang: mô hình, thực đơn, người đang đăng nhập, nhãn tiếng Việt, thông báo."""
+import json
+import urllib.parse
+
 import streamlit as st
 
 from back_end import auth
@@ -63,6 +66,7 @@ def init_admin():
 
 
 SESSION_COOKIE = "fb_session"
+CART_COOKIE = "fb_cart"  # giỏ hàng của khách chưa đăng nhập
 
 
 def login_user(user_id):
@@ -89,27 +93,53 @@ document.cookie = "{SESSION_COOKIE}={token or ''}; path=/; max-age={age}; SameSi
 # nên đọc cookie bằng JavaScript trên trình duyệt rồi gửi về Python.
 _cookie_reader = st.components.v2.component("fb_cookie_reader", js="""
 export default function({ data, setStateValue }) {
-  const m = document.cookie.match(new RegExp("(?:^|; )" + data + "=([^;]*)"));
-  setStateValue("token", m ? decodeURIComponent(m[1]) : "");
+  const found = {};
+  for (const name of data) {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    if (m) found[name] = decodeURIComponent(m[1]);
+  }
+  setStateValue("cookies", found);
 }
 """)
 
 
+def _browser_cookies():
+    """Cookie phiên và giỏ hàng của trình duyệt; None khi JavaScript chưa gửi về."""
+    names = [SESSION_COOKIE, CART_COOKIE]
+    found = {name: st.context.cookies.get(name) for name in names if st.context.cookies.get(name)}
+    if found:  # chạy trên máy: máy chủ đọc được cookie
+        return found
+    value = _cookie_reader(key="fb_cookie_reader", data=names, on_cookies_change=lambda: None).cookies
+    if value is None:  # app tự chạy lại khi JavaScript gửi kết quả về
+        return None
+    return value if isinstance(value, dict) else {}
+
+
+def _parse_cart(raw):
+    """Giỏ hàng lưu trong cookie (JSON {mã: số lượng}); dữ liệu hỏng thì bỏ qua."""
+    try:
+        data = json.loads(urllib.parse.unquote(raw)) if isinstance(raw, str) and raw else {}
+        return {str(k): min(int(v), orders.MAX_QTY) for k, v in list(data.items())[:50] if int(v) > 0}
+    except (ValueError, TypeError, AttributeError):
+        return {}
+
+
 def _restore_login():
-    """Phiên Streamlit mới: đăng nhập lại từ cookie nếu mã phiên còn hạn."""
+    """Phiên Streamlit mới: đăng nhập lại từ cookie nếu mã phiên còn hạn, nạp giỏ hàng của khách chưa đăng nhập."""
     if st.session_state.get("_cookie_checked"):
         return
-    token = st.context.cookies.get(SESSION_COOKIE)
-    if not token:
-        value = _cookie_reader(key="fb_cookie_reader", data=SESSION_COOKIE, on_token_change=lambda: None).token
-        if value is None:  # JavaScript chưa gửi về; app tự chạy lại khi có kết quả
-            return
-        token = value if isinstance(value, str) else ""
+    found = _browser_cookies()
+    if found is None:
+        return
     st.session_state["_cookie_checked"] = True
+    token = found.get(SESSION_COOKIE)
     user_id = auth.session_user(token)
     if user_id:
         st.session_state["user_id"] = user_id
         st.session_state["_session_token"] = token
+    guest_cart = _parse_cart(found.get(CART_COOKIE))
+    st.session_state["_cart_cookie_saved"] = dict(guest_cart)
+    st.session_state.setdefault("cart", {}).update(guest_cart)
 
 
 def current_user():
@@ -161,32 +191,49 @@ def user_offer(user, segment, behavior=None):
 
 
 def cart():
-    """Giỏ hàng của phiên; lần đầu nạp giỏ đã lưu của khách từ database."""
+    """Giỏ hàng của phiên. Lần đầu sau khi đăng nhập: nạp giỏ đã lưu của tài khoản và gộp thêm
+    các món khách đã chọn lúc chưa đăng nhập."""
     user_id = st.session_state.get("user_id")
     if user_id and st.session_state.get("_cart_owner") != user_id:
         saved = auth.load_cart(user_id)
-        st.session_state["cart"] = saved
+        merged = dict(saved)
+        if st.session_state.get("_cart_owner") is None:
+            for code, qty in st.session_state.get("cart", {}).items():
+                merged[code] = min(merged.get(code, 0) + qty, orders.MAX_QTY)
+        st.session_state["cart"] = merged
         st.session_state["_cart_owner"] = user_id
         st.session_state["_cart_saved"] = dict(saved)
     return st.session_state.setdefault("cart", {})
 
 
+def _write_cart_cookie(items):
+    """Ghi (hoặc xóa khi giỏ trống) cookie giỏ hàng của khách chưa đăng nhập."""
+    value = urllib.parse.quote(json.dumps(items, separators=(",", ":"))) if items else ""
+    age = auth.SESSION_DAYS * 86400 if items else 0
+    st.html(f"""<script>
+document.cookie = "{CART_COOKIE}={value}; path=/; max-age={age}; SameSite=Lax"
+  + (location.protocol === "https:" ? "; Secure" : "");
+</script>""", unsafe_allow_javascript=True)
+    st.session_state["_cart_cookie_saved"] = dict(items)
+
+
 def save_cart():
-    """Ghi giỏ hàng vào database nếu khác lần lưu trước (chỉ khi đã đăng nhập)."""
+    """Lưu giỏ hàng nếu đã đổi: đã đăng nhập thì vào database, chưa đăng nhập thì vào cookie trình duyệt."""
     user_id = st.session_state.get("user_id")
-    if not user_id or st.session_state.get("_cart_owner") != user_id:
-        return
     current = dict(st.session_state.get("cart", {}))
-    if current != st.session_state.get("_cart_saved"):
-        auth.save_cart(user_id, current)
-        st.session_state["_cart_saved"] = current
+    if user_id:
+        if st.session_state.get("_cart_owner") == user_id and current != st.session_state.get("_cart_saved"):
+            auth.save_cart(user_id, current)
+            st.session_state["_cart_saved"] = current
+        if st.session_state.get("_cart_cookie_saved"):  # giỏ lúc chưa đăng nhập đã gộp vào tài khoản
+            _write_cart_cookie({})
+        return
+    if st.session_state.get("_cookie_checked") and current != st.session_state.get("_cart_cookie_saved", {}):
+        _write_cart_cookie(current)
 
 
 def add_to_cart(code, label):
-    """Nút Thêm vào giỏ: chưa đăng nhập thì chuyển sang trang đăng nhập."""
-    if current_user() is None:
-        flash("warning", "Vui lòng đăng nhập để thêm món vào giỏ hàng.")
-        st.switch_page(PAGES["login"])
+    """Nút Thêm vào giỏ (không cần đăng nhập)."""
     try:
         orders.cart_add(cart(), code)
         st.toast(f"Đã thêm \"{label}\" vào giỏ hàng.", icon=":material/shopping_cart:")
@@ -268,7 +315,9 @@ def rating_dialog(order_id):
             st.error("Vui lòng chọn số sao.")
             return
         try:
-            orders.rate_order(current_user()["user_id"], order_id, stars + 1, comment)
+            user = current_user()
+            orders.rate_order(user["user_id"] if user else None, order_id, stars + 1, comment,
+                              phone=st.session_state.get("rate_phone"))
             flash("success", "Cảm ơn bạn đã đánh giá!")
         except orders.OrderError as e:
             flash("error", str(e))
@@ -276,7 +325,8 @@ def rating_dialog(order_id):
         st.rerun()
     if c2.button("Bỏ qua", width="stretch"):
         st.session_state.pop("rate_order", None)
-        flash("info", "Bạn có thể đánh giá đơn này sau trong mục Đơn hàng của tôi (trang Tài khoản).")
+        flash("info", "Bạn có thể đánh giá đơn này sau trong mục Đơn hàng của tôi (trang Tài khoản)."
+              if current_user() else "Bạn có thể đánh giá đơn này sau ở trang Tra cứu đơn hàng.")
         st.rerun()
 
 

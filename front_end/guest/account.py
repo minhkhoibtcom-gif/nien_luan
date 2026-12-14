@@ -1,6 +1,4 @@
 """Tài khoản: thông tin cá nhân, món hay gọi, đổi mật khẩu, đơn hàng của tôi."""
-import html
-
 import streamlit as st
 
 from back_end import auth
@@ -69,29 +67,16 @@ with right:
         except orders.OrderError as e:
             session.flash("error", str(e))
 
+    def rate(o):
+        st.session_state["rate_order"] = o["order_id"]
+        st.rerun()
+
+    def ask_cancel(o):
+        session.ask_confirm(f"Hủy đơn **{orders.order_code(o['order_id'])}** "
+                            f"({ui.vnd(o['total_amount'])})? Đơn đã hủy không đặt lại được.",
+                            cancel, o["order_id"], label="Hủy đơn")
+
     if not my_orders:
         st.caption("Bạn chưa có đơn hàng nào.")
     for o in my_orders:
-        with st.container(border=True):
-            h1, h2 = st.columns([3, 2], vertical_alignment="center")
-            h1.markdown(f"**{orders.order_code(o['order_id'])}** <small>{o['created_at'][:16]}</small>",
-                        unsafe_allow_html=True)
-            h2.badge(orders.STATUS_LABEL[o["status"]], color=orders.STATUS_COLOR[o["status"]])
-            st.markdown("\n".join(f"- {title} — {ui.vnd(total)}" + (f"  \n  <small>{detail}</small>" if detail else "")
-                                  for title, detail, total in orders.display_lines(o)), unsafe_allow_html=True)
-            st.caption(f"Giao tới: {o['name']} · {o['phone']} · {o['shipping_line']}, {o['shipping_commune']}, "
-                       f"{o['shipping_province']}  \n{orders.PAYMENT_LABEL[o['payment_method']]}"
-                       + (f"  \nGhi chú: {o['note']}" if o["note"] else ""))
-            b1, b2, b3 = st.columns([2, 1.3, 1.3], vertical_alignment="center")
-            b1.markdown(f"<span class='lcf-price'>{ui.vnd(o['total_amount'])}</span>", unsafe_allow_html=True)
-            if o["rating"]:
-                tip = f" title='Góp ý: {html.escape(o['rating_comment'], quote=True)}'" if o["rating_comment"] else ""
-                b2.markdown(f"<span style='color:#f6aa1c;white-space:nowrap'{tip}>"
-                            f"{'★' * o['rating']}{'☆' * (5 - o['rating'])}</span>", unsafe_allow_html=True)
-            elif o["status"] != "cancelled" and b2.button("Đánh giá", key=f"rate_{o['order_id']}", width="stretch"):
-                st.session_state["rate_order"] = o["order_id"]
-                st.rerun()
-            if o["status"] == "pending" and b3.button("Hủy đơn", key=f"cancel_{o['order_id']}", width="stretch"):
-                session.ask_confirm(f"Hủy đơn **{orders.order_code(o['order_id'])}** "
-                                    f"({ui.vnd(o['total_amount'])})? Đơn đã hủy không đặt lại được.",
-                                    cancel, o["order_id"], label="Hủy đơn")
+        ui.order_card(o, rate, ask_cancel)
