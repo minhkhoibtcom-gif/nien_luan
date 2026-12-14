@@ -1,8 +1,4 @@
-"""Tài khoản: đăng ký, đăng nhập, hồ sơ, phiên đăng nhập.
-
-- Mật khẩu băm bằng scrypt; sai MAX_ATTEMPTS lần liên tiếp thì khóa LOCK_MINUTES phút.
-- Phiên đăng nhập: mã ngẫu nhiên trong cookie, database chỉ lưu bản băm.
-"""
+"""Tài khoản: đăng ký, đăng nhập, hồ sơ, phiên đăng nhập."""
 import hashlib
 import json
 import hmac

@@ -1,4 +1,5 @@
-"""Web đặt đồ ăn FASTBITE. Chạy: python -m streamlit run app.py"""
+"""Web đặt đồ ăn FASTBITE.
+Chạy: python -m streamlit run app.py"""
 import streamlit as st
 
 from back_end import db
@@ -23,15 +24,13 @@ admin = st.Page("front_end/admin/dashboard.py", title="Quản trị", icon=":mat
 products = st.Page("front_end/guest/products.py", title="Sản phẩm", icon=":material/restaurant_menu:", url_path="san-pham")
 product = st.Page("front_end/guest/product.py", title="Chi tiết món", icon=":material/fastfood:", url_path="mon")
 cart = st.Page("front_end/guest/cart.py", title="Giỏ hàng", icon=":material/shopping_cart:", url_path="gio-hang")
-lookup = st.Page("front_end/guest/lookup.py", title="Tra cứu đơn hàng", icon=":material/receipt_long:",
-                 url_path="tra-cuu-don")
 session.PAGES.update(home=home, login=login, register=register, account=account, admin=admin, cart=cart,
-                    products=products, product=product, lookup=lookup)
+                    products=products, product=product)
 
 user = session.current_user()
 session.sync_cookie()
 # Đăng ký đủ các trang để st.switch_page tới được; quyền xem do từng trang kiểm tra.
-page = st.navigation([home, products, product, login, register, account, admin, cart, lookup], position="hidden")
+page = st.navigation([home, products, product, login, register, account, admin, cart], position="hidden")
 
 auth_page = page.url_path in (login.url_path, register.url_path)
 navbar = (st.container(key="navbar", horizontal=True, horizontal_alignment="distribute",
@@ -41,7 +40,7 @@ search.go(products, product)
 
 if st.session_state.get("_confirm"):
     session.confirm_dialog()
-elif st.session_state.get("rate_order"):
+elif user is not None and st.session_state.get("rate_order"):
     session.rating_dialog(st.session_state["rate_order"])
 elif st.session_state.get("ask_taste"):
     if session.needs_taste_prompt(user):
@@ -56,14 +55,12 @@ if navbar is not None:
     with navbar:
         if ui.brand_button():
             st.switch_page(home)
-        with st.container(key="nav_links_user", horizontal=True, width="content",
+        with st.container(key="nav_links_user" if user is not None else "nav_links", horizontal=True, width="content",
                           vertical_alignment="center", gap="small"):
             st.page_link(home, label="Trang chủ", icon=":material/home:")
             st.page_link(products, label="Sản phẩm", icon=":material/restaurant_menu:")
-            st.page_link(cart, label=f"Giỏ hàng ({sum(session.cart().values())})", icon=":material/shopping_cart:")
-            if user is None:
-                st.page_link(lookup, label="Tra cứu đơn", icon=":material/receipt_long:")
-            else:
+            if user is not None:
+                st.page_link(cart, label=f"Giỏ hàng ({sum(session.cart().values())})", icon=":material/shopping_cart:")
                 st.page_link(account, label="Tài khoản", icon=":material/person:")
                 if session.is_admin(user):
                     st.page_link(admin, label="Quản trị", icon=":material/monitoring:")

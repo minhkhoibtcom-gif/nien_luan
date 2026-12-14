@@ -1,9 +1,4 @@
-"""Phân khúc khách hàng theo khẩu vị (K-Means, 7 cụm) và tag yêu thích của từng cụm.
-
-Dữ liệu (data/taste/): review_items.csv (món được nhắc trong review, kèm trọng số khen chê) và item_vectors.csv (tag món).
-Mỗi khách có ít nhất 2 lượt nhắc món không bị chê: tỷ lệ 9 nhóm món + số món (chuẩn hóa, cắt ±4)
-và nhóm món đi kèm chính (one-hot). Chạy 10 hạt giống, giữ kết quả có inertia nhỏ nhất.
-"""
+"""Phân khúc khách hàng theo khẩu vị (K-Means, 7 cụm) và tag yêu thích của từng cụm."""
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path

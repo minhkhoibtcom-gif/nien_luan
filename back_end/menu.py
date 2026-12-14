@@ -1,4 +1,4 @@
-"""Thực đơn (data/menu.csv, 37 món), lớp Combo, tìm món theo tên và ảnh món (front_end/assets/products/<mã>.*)."""
+"""Thực đơn"""
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ CATEGORY_ICON = {
 }
 GROUP_ICON = {"Món chính": "🍗", "Món thêm": "🍟", "Món phụ": "🍨", "Thức uống": "🥤"}
 NOT_IN_COMBO = set()  # món chỉ bán lẻ
-# Mã món của menu cũ -> món tương ứng của menu hiện tại (đơn cũ trong database còn mã cũ)
+
 MERGED_INTO = {
     **dict.fromkeys(["G01", "G02", "G03", "G04", "G06"], "ga_ran"),
     **dict.fromkeys(["G11", "G12", "G13"], "ga_ran_cay"),
@@ -36,7 +36,7 @@ MERGED_INTO = {
 }
 
 
-# ---------- Tìm món theo tên ----------
+# Tìm món theo tên
 # Giống hàm search (JS) ở front_end/search.py: sửa một bên thì sửa bên kia.
 
 def plain(text):
@@ -123,7 +123,7 @@ class Combo:
     status: str = "active"
 
 
-# Ưu đãi giữ chân theo (còn đặt trong 30 ngày, mức hài lòng)
+# Ưu đãi giữ chân theo
 RETENTION_OFFERS = {
     ("Yes", "Negative"): "Khảo sát góp ý kèm voucher xin lỗi 20.000₫.",
     ("No", "Positive"): "Voucher \"Nhớ bạn\" 30.000₫ cho đơn kế tiếp.",

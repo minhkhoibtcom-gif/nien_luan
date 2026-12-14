@@ -5,8 +5,7 @@ from back_end import orders
 from front_end import session
 from front_end import ui
 
-user = session.current_user()  # None: khách chưa đăng nhập vẫn đặt được hàng
-profile = user or {}
+user = session.require_login()
 cart = session.cart()
 rows = orders.cart_rows(cart)
 
@@ -72,18 +71,13 @@ def show_cart():
                      "Bạn có thể xóa khỏi giỏ, hoặc đặt các món còn lại trước.")
 
     with right:
-        if user is None:
-            st.info("Bạn đang đặt hàng không cần tài khoản. Đăng nhập để lưu địa chỉ, xem đơn trong trang "
-                    "Tài khoản và nhận combo hợp khẩu vị.")
         with st.form("checkout"):
             st.markdown("#### Thông tin giao hàng")
-            name = st.text_input("Họ tên người nhận", value=profile.get("name") or "", max_chars=100)
-            phone = st.text_input("Số điện thoại", value=profile.get("phone") or "", max_chars=10,
-                                  help=None if user else "Dùng số này để tra cứu đơn hàng sau khi đặt.")
-            line = st.text_input("Địa chỉ cụ thể (số nhà, đường)", value=profile.get("address_line") or "",
-                                 max_chars=255)
-            commune = st.text_input("Phường / Xã", value=profile.get("address_commune") or "", max_chars=100)
-            province = st.text_input("Tỉnh / Thành phố", value=profile.get("address_province") or "", max_chars=100)
+            name = st.text_input("Họ tên người nhận", value=user["name"], max_chars=100)
+            phone = st.text_input("Số điện thoại", value=user["phone"] or "", max_chars=10)
+            line = st.text_input("Địa chỉ cụ thể (số nhà, đường)", value=user["address_line"] or "", max_chars=255)
+            commune = st.text_input("Phường / Xã", value=user["address_commune"] or "", max_chars=100)
+            province = st.text_input("Tỉnh / Thành phố", value=user["address_province"] or "", max_chars=100)
             note = st.text_area("Ghi chú", max_chars=500, height=80)
             payment = st.radio("Phương thức thanh toán", list(orders.PAYMENT_LABEL), format_func=orders.PAYMENT_LABEL.get)
             st.divider()
@@ -96,23 +90,17 @@ def show_cart():
 
         if submitted:
             try:
-                order_id = orders.place_order(user["user_id"] if user else None, cart, [r["code"] for r in selected], {
+                order_id = orders.place_order(user["user_id"], cart, [r["code"] for r in selected], {
                     "name": name, "phone": phone, "shipping_line": line, "shipping_commune": commune,
                     "shipping_province": province, "note": note, "payment_method": payment},
-                    segment=session.user_segment(user)[0] if user else None)
+                    segment=session.user_segment(user)[0])
                 for r in selected:
                     for key in (f"qty_{r['code']}", f"sel_{r['code']}"):
                         st.session_state.pop(key, None)
                 st.session_state["rate_order"] = order_id
                 session.save_cart()
-                code = orders.order_code(order_id)
-                if user:
-                    session.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {code}")
-                    st.switch_page(session.PAGES["account"])
-                st.session_state["rate_phone"] = st.session_state["lookup_phone"] = phone.strip()
-                session.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {code}. "
-                                         "Bạn xem lại hoặc hủy đơn ở trang này bằng số điện thoại đã nhập.")
-                st.switch_page(session.PAGES["lookup"])
+                session.flash("success", f"Đặt hàng thành công! Mã đơn hàng của bạn: {orders.order_code(order_id)}")
+                st.switch_page(session.PAGES["account"])
             except orders.OrderError as e:
                 st.error(str(e))
 

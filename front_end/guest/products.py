@@ -1,4 +1,4 @@
-"""Trang Sản phẩm: lọc món lẻ theo danh mục và từ khóa (?danh-muc=...&tim=... trên URL), sắp xếp."""
+"""Trang Sản phẩm: lọc món lẻ theo danh mục và từ khóa, sắp xếp."""
 import streamlit as st
 
 from front_end import session

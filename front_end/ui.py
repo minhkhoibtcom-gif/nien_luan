@@ -1,6 +1,4 @@
-"""Giao diện dùng chung: CSS, thẻ món, thẻ combo, thanh điều hướng, chân trang.
-CSS nhắm các khối Streamlit qua lớp .st-key-<key> của st.container(key=...).
-"""
+"""Giao diện dùng chung: CSS, thẻ món, thẻ combo, thanh điều hướng, chân trang."""
 import base64
 import html
 import io
@@ -14,7 +12,6 @@ from PIL import Image
 
 from back_end import combos
 from back_end import db
-from back_end import orders
 from back_end import reviews
 from back_end.menu import CATEGORY_ICON, GROUP_ICON, MENU_SOURCE, image_path, list_price
 
@@ -51,8 +48,11 @@ header[data-testid="stHeader"], [data-testid="stDecoration"] {{ display: none; }
 .st-key-navbar [data-testid="stButton"] button p {{ font-size: .95rem; white-space: nowrap; }}
 @media (min-width: 1000px) {{
   .st-key-navbar {{ flex-wrap: nowrap; }}
+  /* Ô tìm co lại để nút Đăng ký không tràn khung */
+  .st-key-navbar:has(.st-key-nav_links) > div:has(.st-key-nav_search_box) {{ flex: 0 1 230px; min-width: 130px; }}
+  .st-key-navbar:has(.st-key-nav_links) .st-key-nav_search_box {{ width: 100% !important; }}
 }}
-/* Thanh liên kết (4–5 liên kết): bỏ icon, ô tìm co giãn; dưới 1200px ô tìm xuống hàng hai */
+/* Đã đăng nhập (5 liên kết): bỏ icon, ô tìm co giãn; dưới 1200px ô tìm xuống hàng hai */
 .st-key-nav_links_user {{ gap: .1rem !important; }}
 .st-key-nav_links_user [data-testid="stPageLink"] a > span:has([data-testid="stIconMaterial"]) {{ display: none; }}
 .st-key-navbar:has(.st-key-nav_links_user) .st-key-nav_search_box {{ width: 100% !important; }}
@@ -666,31 +666,3 @@ def footer(about=""):
         html_block(f'<div class="lcf-f-bottom"><span>© {db.today().year} <b>{SITE_NAME}</b>. {esc(about)}</span>'
                    f'<span>{esc(MENU_SOURCE)} {SITE_NAME} và thông tin liên hệ là giả định của đồ án, '
                    'không liên quan tới Jollibee.</span></div>')
-
-
-def order_card(o, on_rate, on_cancel, show_address=True):
-    """Thẻ một đơn của khách: món, trạng thái, tổng tiền, sao đánh giá, nút Đánh giá / Hủy đơn."""
-    with st.container(border=True):
-        h1, h2 = st.columns([3, 2], vertical_alignment="center")
-        h1.markdown(f"**{orders.order_code(o['order_id'])}** <small>{o['created_at'][:16]}</small>",
-                    unsafe_allow_html=True)
-        h2.badge(orders.STATUS_LABEL[o["status"]], color=orders.STATUS_COLOR[o["status"]])
-        st.markdown("\n".join(f"- {title} — {vnd(total)}" + (f"  \n  <small>{detail}</small>" if detail else "")
-                              for title, detail, total in orders.display_lines(o)), unsafe_allow_html=True)
-        info = [orders.PAYMENT_LABEL[o["payment_method"]]]
-        if show_address:
-            info.insert(0, f"Giao tới: {o['name']} · {o['phone']} · {o['shipping_line']}, {o['shipping_commune']}, "
-                           f"{o['shipping_province']}")
-            if o["note"]:
-                info.append(f"Ghi chú: {o['note']}")
-        st.caption("  \n".join(info))
-        b1, b2, b3 = st.columns([2, 1.3, 1.3], vertical_alignment="center")
-        b1.markdown(f"<span class='lcf-price'>{vnd(o['total_amount'])}</span>", unsafe_allow_html=True)
-        if o["rating"]:
-            tip = f" title='Góp ý: {html.escape(o['rating_comment'], quote=True)}'" if o["rating_comment"] else ""
-            b2.markdown(f"<span style='color:#f6aa1c;white-space:nowrap'{tip}>"
-                        f"{'★' * o['rating']}{'☆' * (5 - o['rating'])}</span>", unsafe_allow_html=True)
-        elif o["status"] != "cancelled" and b2.button("Đánh giá", key=f"rate_{o['order_id']}", width="stretch"):
-            on_rate(o)
-        if o["status"] == "pending" and b3.button("Hủy đơn", key=f"cancel_{o['order_id']}", width="stretch"):
-            on_cancel(o)

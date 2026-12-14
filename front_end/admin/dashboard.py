@@ -1,4 +1,4 @@
-"""Trang quản trị: đơn hàng, combo theo tuần, tạo thử khách mới, tổng quan các cụm, tài khoản khách hàng."""
+"""Trang quản trị"""
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -269,7 +269,7 @@ with content:
                                       for title, detail, total in orders.display_lines(o)), unsafe_allow_html=True)
                 if o.get("segment"):
                     st.caption(f"Cụm lúc đặt: {o['segment']}")
-                st.caption(f"Tài khoản: {o['email'] or 'khách không đăng nhập'} · Người nhận: {o['name']} · {o['phone']}  \n"
+                st.caption(f"Tài khoản: {o['email']} · Người nhận: {o['name']} · {o['phone']}  \n"
                            f"Địa chỉ: {o['shipping_line']}, {o['shipping_commune']}, {o['shipping_province']}  \n"
                            f"{orders.PAYMENT_LABEL[o['payment_method']]}"
                            + (f"  \nGhi chú: {o['note']}" if o["note"] else "")

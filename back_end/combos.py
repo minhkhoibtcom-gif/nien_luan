@@ -1,8 +1,4 @@
-"""Combo theo tuần: mỗi cụm 2 combo (1 và 2 người) random từ món có tag yêu thích của cụm, admin duyệt.
-
-Khóa tuần ISO (vd "2026-W48") lưu ở cột month của bảng combos. Cùng tuần thì random ra cùng kết quả.
-Chưa duyệt thì khách thấy combo đã duyệt của tuần gần nhất, chưa từng duyệt thì thấy combo mặc định.
-"""
+"""Combo theo tuần: mỗi cụm 2 combo (1 và 2 người) random từ món có tag yêu thích của cụm, admin duyệt."""
 import hashlib
 import random
 import time

@@ -1,8 +1,4 @@
-"""Giỏ hàng, đặt hàng, trạng thái đơn, đánh giá đơn và số liệu hành vi của khách.
-
-Giỏ hàng: {mã món hoặc mã combo: số lượng}, lưu theo tài khoản.
-Trạng thái: pending -> shipping -> completed; pending/shipping -> cancelled.
-"""
+"""Giỏ hàng, đặt hàng, trạng thái đơn, đánh giá đơn và số liệu hành vi của khách."""
 import re
 from collections import defaultdict
 from datetime import timedelta
@@ -215,25 +211,6 @@ def user_orders(user_id):
         return _attach_items(conn, rows)
 
 
-def guest_orders(phone, limit=20):
-    """Đơn đặt không đăng nhập theo số điện thoại (đơn của tài khoản không hiện ở đây)."""
-    phone = (phone or "").strip()
-    if not re.fullmatch(r"0\d{9}", phone):
-        raise OrderError("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.")
-    with auth.connect() as conn:
-        rows = [dict(r) for r in conn.execute(
-            "SELECT * FROM orders WHERE user_id IS NULL AND phone = ? ORDER BY created_at DESC, order_id DESC LIMIT ?",
-            (phone, limit))]
-        return _attach_items(conn, rows)
-
-
-def _owner(user_id, phone):
-    """Điều kiện SQL chọn đơn của khách: theo tài khoản, hoặc theo SĐT với đơn không đăng nhập."""
-    if user_id is not None:
-        return "user_id = ?", user_id
-    return "user_id IS NULL AND phone = ?", phone
-
-
 def get_order(order_id):
     with auth.connect() as conn:
         row = conn.execute("SELECT * FROM orders WHERE order_id = ?", (order_id,)).fetchone()
@@ -243,7 +220,7 @@ def get_order(order_id):
 def all_orders(status="all", query="", date_from=None, date_to=None):
     """Đơn cho admin: lọc trạng thái, tìm theo mã đơn / tên khách (người nhận hoặc tên tài khoản) / SĐT,
     lọc ngày đặt từ date_from đến hết ngày date_to (kiểu date, None = không giới hạn)."""
-    sql, params = "SELECT o.*, u.email FROM orders o LEFT JOIN users u ON u.user_id = o.user_id WHERE 1 = 1", []
+    sql, params = "SELECT o.*, u.email FROM orders o JOIN users u ON u.user_id = o.user_id WHERE 1 = 1", []
     if status in STATUS_LABEL:
         sql += " AND o.status = ?"
         params.append(status)
@@ -287,13 +264,12 @@ def orders_since(order_id, limit=50):
     return [dict(r) for r in rows]
 
 
-def cancel_order(user_id, order_id, phone=None):
-    """Khách hủy đơn của mình khi đơn còn chờ xác nhận (khách không đăng nhập: user_id None, kèm SĐT)."""
-    owner, value = _owner(user_id, phone)
+def cancel_order(user_id, order_id):
+    """Khách hủy đơn của mình khi đơn còn chờ xác nhận."""
     with auth.connect() as conn:
         cur = conn.execute("UPDATE orders SET status = 'cancelled', updated_at = ? "
-                           f"WHERE order_id = ? AND {owner} AND status = 'pending'",
-                           (_now().isoformat(" "), order_id, value))
+                           "WHERE order_id = ? AND user_id = ? AND status = 'pending'",
+                           (_now().isoformat(" "), order_id, user_id))
         if cur.rowcount != 1:
             raise OrderError("Chỉ có thể hủy đơn đang chờ xác nhận.")
 
@@ -310,18 +286,17 @@ def set_status(order_id, new_status):
 
 # ---------- Đánh giá ----------
 
-def rate_order(user_id, order_id, stars, comment="", phone=None):
+def rate_order(user_id, order_id, stars, comment=""):
     stars = int(stars)
     if not 1 <= stars <= 5:
         raise OrderError("Vui lòng chọn từ 1 đến 5 sao.")
     comment = (comment or "").strip()
     if len(comment) > 500:
         raise OrderError("Góp ý tối đa 500 ký tự.")
-    owner, value = _owner(user_id, phone)
     with auth.connect() as conn:
         cur = conn.execute("UPDATE orders SET rating = ?, rating_comment = ?, rated_at = ? "
-                           f"WHERE order_id = ? AND {owner} AND rating IS NULL AND status <> 'cancelled'",
-                           (stars, comment or None, _now().isoformat(" "), order_id, value))
+                           "WHERE order_id = ? AND user_id = ? AND rating IS NULL",
+                           (stars, comment or None, _now().isoformat(" "), order_id, user_id))
         if cur.rowcount != 1:
             raise OrderError("Đơn hàng không tồn tại hoặc đã được đánh giá.")
 

@@ -1,4 +1,4 @@
-"""Đánh giá món: chỉ khách có đơn Hoàn tất chứa món mới đánh giá được, mỗi khách 1 đánh giá cho mỗi món."""
+"""Đánh giá món"""
 from back_end import auth
 from back_end import db
 from back_end.menu import MERGED_INTO
