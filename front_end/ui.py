@@ -155,6 +155,14 @@ div[data-testid="stMetricValue"] {{ color: {RED_DARK}; }}
 .lcf-combo .lcf-card-body {{ container-type: inline-size; }}
 .lcf-combo .lcf-card-name {{ min-height: 2.6em; }}
 [data-testid="stHorizontalBlock"]:has(.lcf-combo details[open]) {{ align-items: flex-start; }}
+/* Thẻ combo có ô giá + nút duyệt (trang quản trị): thẻ giữ chiều cao tự nhiên, ô giá và nút dồn xuống đáy cột cho thẳng hàng */
+[data-testid="stHorizontalBlock"]:has([class*="st-key-ctl_"]) {{ align-items: stretch !important; }}
+[data-testid="stHorizontalBlock"]:has([class*="st-key-ctl_"]) > [data-testid="stColumn"] {{ display: flex; flex-direction: column; }}
+[data-testid="stHorizontalBlock"]:has([class*="st-key-ctl_"]) [data-testid="stElementContainer"]:has(.lcf-card),
+[data-testid="stHorizontalBlock"]:has([class*="st-key-ctl_"]) .lcf-card {{ flex: 0 0 auto; }}
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-ctl_"]) {{ flex: 1 1 auto; display: flex; flex-direction: column; }}
+[class*="st-key-ctl_"] {{ flex: 1 1 auto; }}
+[class*="st-key-ctl_"] [data-testid="stElementContainer"]:has([data-testid="stNumberInput"]) {{ margin-top: auto; }}
 .lcf-combo details {{ border: none; background: none; }}
 .lcf-combo summary {{ display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none;
   padding: .3rem 0; font-size: .85rem; font-weight: 600; color: #6c757d; }}
@@ -520,7 +528,8 @@ def _card_grid(entries, columns, key_prefix, on_add, controls=None, link=None):
                 else:
                     html_block(card)
                 if controls:
-                    controls(code)
+                    with st.container(key=f"ctl_{key_prefix}_{code}"):
+                        controls(code)
                 if not on_add:
                     continue
                 if not ok:

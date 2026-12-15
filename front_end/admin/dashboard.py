@@ -5,7 +5,6 @@ import streamlit as st
 
 from back_end import auth
 from back_end import combos
-from back_end import db
 from back_end import orders
 from front_end import session
 from front_end import ui
@@ -341,4 +340,3 @@ with content:
             st.dataframe(shown, width="stretch", hide_index=True)
             st.download_button("Tải danh sách tài khoản (CSV)", shown.to_csv(index=False).encode("utf-8-sig"),
                                file_name="tai_khoan_khach_hang.csv", mime="text/csv")
-        st.caption(f"Dữ liệu tài khoản, đơn hàng và combo lưu trong: {db.describe()}")
