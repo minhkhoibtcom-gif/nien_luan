@@ -1,0 +1,16 @@
+@incollection{BRADLEY2011231,
+title = {Chapter 16 - Parallelization Techniques for Random Number Generators},
+editor = {Wen-mei W. Hwu},
+booktitle = {GPU Computing Gems Emerald Edition},
+publisher = {Morgan Kaufmann},
+address = {Boston},
+pages = {231-246},
+year = {2011},
+series = {Applications of GPU Computing Series},
+isbn = {978-0-12-384988-5},
+doi = {https://doi.org/10.1016/B978-0-12-384988-5.00016-4},
+url = {https://www.sciencedirect.com/science/article/pii/B9780123849885000164},
+author = {Thomas Bradley and Jacques {du Toit} and Robert Tong and Mike Giles and Paul Woodhams},
+abstract = {Publisher Summary
+Random number generation is a key component of many forms of simulation, and fast parallel generation is particularly important for the naturally parallel Monte Carlo simulations that are used extensively in computational finance and many areas of computational science and engineering. This chapter discusses the parallelization of three very popular random number generators. In each case, the random number sequence that is generated is identical to that produced on a CPU by the standard sequential algorithm. The key to the parallelization is that each CUDA thread block generates a particular block of numbers within the original sequence, and to do this step, it needs an efficient skip-ahead algorithm to jump to the start of its block. Although there is much in common in the underlying mathematical formulation of these three generators, there are also very significant differences owing to differences in the size of the state information required by each generator. The Intel random number generators are contained in the vector statistical library (VSL). This library is not multithreaded, but is thread safe and contains all the necessary skip-ahead functions to advance the generators' states. The way in which consideration of the number of registers required, the details of data dependency in advancing the state, and the desire for memory coalescence in storing the output lead to different implementations in the three cases is of most importance.}
+}

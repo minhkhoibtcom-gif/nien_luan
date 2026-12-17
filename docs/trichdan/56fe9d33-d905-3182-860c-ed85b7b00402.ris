@@ -1,0 +1,23 @@
+Provider: JSTOR http://www.jstor.org
+Database: JSTOR
+Content: text/plain; charset="UTF-8"
+
+
+TY  - JOUR
+TI  - A General Coefficient of Similarity and Some of Its Properties
+AU  - Gower, J. C.
+AB  - [A general coefficient measuring the similarity between two sampling units is defined. The matrix of similarities between all pairs of sample units is shown to be positive semidefinite (except possibly when there are missing values). This is important for the multidimensional Euclidean representation of the sample and also establishes some inequalities amongst the similarities relating three individuals. The definition is extended to cope with a hierarchy of characters.]
+C1  - Full publication date: Dec., 1971
+DB  - JSTOR
+DO  - 10.2307/2528823
+EP  - 871
+IS  - 4
+PB  - International Biometric Society
+PY  - 1971
+SN  - 0006341X, 15410420
+SP  - 857
+T2  - Biometrics
+UR  - http://www.jstor.org/stable/2528823
+VL  - 27
+Y2  - 2026/12/16/
+ER  - 

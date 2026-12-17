@@ -5,11 +5,12 @@ __pycache__/
 .ipynb_checkpoints/
 .claude/
 *.rar
+
+# bi mat va du lieu nguoi dung: khong dua len git (repo cong khai)
 users.db
 .streamlit/secrets.toml
+docs/sao_luu_db/
 
-docs/
-
-k_mean/analysis/
-k_mean/scripts/
-k_mean/model_genz.py
+# file khoa tam cua Word/Excel
+~$*
+*.tmp

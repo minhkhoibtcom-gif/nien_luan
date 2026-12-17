@@ -2,8 +2,6 @@
 
 Phân khúc khách hàng theo **khẩu vị** bằng **K-Means** (K = 7) trên dữ liệu review món ăn của một chuỗi gà rán (món được nhắc trong review Google Maps, gắn tag món). Web demo bằng Streamlit, đóng vai cửa hàng đồ ăn nhanh giả định **FASTBITE**: mỗi tuần random combo theo tag yêu thích của từng cụm.
 
-Phiên bản trước phân cụm trên khảo sát **Gen Z Việt Nam** (K = 3); code còn ở `k_mean/model_genz.py` và `k_mean/analysis/` cho báo cáo.
-
 **Demo:** https://phan-khuc-khach-hang.streamlit.app/ (nếu app đang ngủ, bấm đánh thức và chờ khoảng 1 phút)
 
 ## Cấu trúc thư mục
@@ -25,15 +23,13 @@ nien_luan/
 │   └── admin/            #   trang quản trị: dashboard.py
 ├── k_mean/               # mô hình phân cụm
 │   ├── model.py          #   K-Means 7 cụm khẩu vị (app đang dùng)
-│   ├── model_genz.py     #   K-Prototypes Gen Z (bản cũ, cho báo cáo)
-│   ├── analysis/         #   so sánh K-Means / K-Prototypes, notebook Gen Z, biểu đồ
-│   └── scripts/          #   xuất tâm cụm, xuất mô hình Gen Z cũ
-├── data/                 # menu.csv (37 món), taste/ (review_items, item_vectors, customers), genz_vn.xlsx (bản cũ)
+│   └── analysis/         #   chọn k, so sánh thuật toán, bảng nhiệt hồ sơ cụm (biểu đồ cho báo cáo)
+├── data/                 # menu.csv (37 món), taste/ (review_items, item_vectors, customers)
 ├── scripts/              # seed_test_accounts.py (tạo tài khoản test)
 └── docs/                 # báo cáo niên luận, trích dẫn
 ```
 
-Mọi script chạy từ thư mục gốc, ví dụ `venv\Scripts\python scripts\seed_test_accounts.py 30` hoặc `venv\Scripts\python k_mean\analysis\compare_clustering.py`.
+Mọi script chạy từ thư mục gốc, ví dụ `venv\Scripts\python scripts\seed_test_accounts.py 30` hoặc `venv\Scripts\python k_mean\analysis\so_sanh_thuat_toan\so_sanh.py`.
 
 ## Chạy trên máy
 
@@ -80,8 +76,9 @@ python -m streamlit run app.py
 ## Phân tích (không bắt buộc)
 
 ```bash
-pip install jupyter matplotlib gower
-venv\Scripts\python k_mean\analysis\compare_clustering.py
+pip install matplotlib gower kmodes
+venv\Scripts\python k_mean\analysis\so_sanh_thuat_toan\so_sanh.py
+venv\Scripts\python k_mean\analysis\ho_so_cum\ve_ho_so_cum.py
 ```
 
-`compare_clustering.py` (dataset Gen Z) so sánh K-Prototypes với K-Means, K-Modes và Hierarchical (K = 2…8). Kết quả ghi vào `k_mean/analysis/outputs/`, biểu đồ vào `k_mean/analysis/figures/so_sanh/`.
+`so_sanh.py` tính chỉ số k-means theo k = 2…10 và so sánh với K-Prototypes, Hierarchical, Gaussian Mixture, DBSCAN (Bảng 7, 8 và Hình 3.7–3.9 của báo cáo). `ve_ho_so_cum.py` vẽ bảng nhiệt tỷ lệ nhóm món trong 7 cụm (Hình 5.1). Kết quả ghi vào thư mục `bieu_do/` cạnh mỗi script.

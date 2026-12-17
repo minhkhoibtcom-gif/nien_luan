@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Trang-1" id="IdTmHJ-ULXP-9ycjcsRt">
+    <mxGraphModel dx="1020" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="m19WCk14P-xkbR7NqGGA-2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight:bold;font-size:12px;color:#2B2D42;margin-bottom:22px&quot;&gt;Dữ liệu review&lt;/div&gt;1.775 lượt nhắc món&lt;br&gt;1.343 người review" vertex="1">
+          <mxGeometry height="102" width="120" x="160" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-3" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight: bold; font-size: 12px; color: rgb(43, 45, 66); margin-bottom: 22px;&quot;&gt;Lọc dữ liệu&lt;/div&gt;bỏ các món bị chê&lt;br&gt;&amp;nbsp;lấykhách &amp;gt;= 2 lượt nhắc&lt;br&gt;=&amp;gt; 206 khách" vertex="1">
+          <mxGeometry height="102" width="120" x="320" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-4" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-2" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-5" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight:bold;font-size:12px;color:#2B2D42;margin-bottom:22px&quot;&gt;Đặc trưng&lt;/div&gt;tỷ lệ 9 nhóm món&lt;br&gt;+ số món (z-score)&lt;br&gt;+ món đi kèm chính&lt;br&gt;(one-hot)" vertex="1">
+          <mxGeometry height="102" width="120" x="480" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-6" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-3" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-7" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FDE2E4;strokeColor=#D62828;" value="&lt;div style=&quot;font-weight:bold;font-size:12px;color:#D62828;margin-bottom:22px&quot;&gt;k-means k = 7&lt;/div&gt;10 hạt giống × 5 lần&lt;br&gt;chọn inertia nhỏ nhất" vertex="1">
+          <mxGeometry height="102" width="120" x="640" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-8" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-5" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-9" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight: bold; font-size: 12px; color: rgb(43, 45, 66); margin-bottom: 22px;&quot;&gt;Đặt tên cụm&lt;/div&gt;ghép cặp Hungarian&lt;br&gt;tâm cụm &amp;lt;=&amp;gt; nhóm món" vertex="1">
+          <mxGeometry height="102" width="132" x="550" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-10" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-7" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-9" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-11" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight: bold; font-size: 12px; color: rgb(43, 45, 66); margin-bottom: 22px;&quot;&gt;Tag yêu thích&lt;/div&gt;điểm tag của cụm&lt;br&gt;&amp;gt;= 1,3 lần mức chung" vertex="1">
+          <mxGeometry height="102" width="120" x="395" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-12" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-9" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-13" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;spacingTop=10;fontSize=10;fontColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;strokeColor=#2B2D42;" value="&lt;div style=&quot;font-weight:bold;font-size:12px;color:#2B2D42;margin-bottom:22px&quot;&gt;Ứng dụng&lt;/div&gt;xếp cụm khách web&lt;br&gt;combo tuần theo cụm" vertex="1">
+          <mxGeometry height="102" width="120" x="230" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="m19WCk14P-xkbR7NqGGA-14" edge="1" parent="1" source="m19WCk14P-xkbR7NqGGA-11" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;" target="m19WCk14P-xkbR7NqGGA-13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

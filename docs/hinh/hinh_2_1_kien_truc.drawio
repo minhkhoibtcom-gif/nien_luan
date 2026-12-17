@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Hinh 2.1" id="Hinh 2.1">
+    <mxGraphModel dx="1020" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;fontColor=#2B2D42;fontFamily=Arial;" value="Kiến trúc tổng thể hệ thống FASTBITE" vertex="1">
+          <mxGeometry height="30" width="420" x="250" y="5" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#F2F2F2;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;Trình duyệt&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;Khách chưa đăng nhập&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;Khách đã đăng nhập&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;Quản trị viên&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="180" x="10" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fontColor=#D62828;fillColor=#FFF8EE;strokeColor=#D62828;strokeWidth=1.5;spacingTop=8;fontFamily=Arial;" value="Ứng dụng Streamlit (Python)" vertex="1">
+          <mxGeometry height="410" width="368" x="264" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="front" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#E8F0FB;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;front_end/ – giao diện&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;guest/: trang chủ, sản phẩm, chi tiết món,&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;giỏ hàng, tài khoản, đăng nhập/đăng ký&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;admin/: trang quản trị&lt;/div&gt;" vertex="1">
+          <mxGeometry height="106" width="334" x="285" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="back" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#E6F4EA;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;back_end/ – nghiệp vụ&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;auth, orders, menu, combos, reviews&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;db.py: kết nối PostgreSQL (psycopg_pool)&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;giờ Việt Nam (UTC+7)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="116" width="334" x="285" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="kmean" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#FFF3DD;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;k_mean/ – mô hình phân cụm&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;k-means k = 7 (scikit-learn)&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;tag yêu thích của từng cụm&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="334" x="285" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="supa" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#F2F2F2;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;Supabase&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;PostgreSQL (us-east-1)&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;Transaction pooler 6543&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;7 bảng dữ liệu&lt;/div&gt;" vertex="1">
+          <mxGeometry height="137" width="190" x="710" y="127" as="geometry" />
+        </mxCell>
+        <mxCell id="data" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fontColor=#2B2D42;strokeColor=#2B2D42;strokeWidth=1.5;fontFamily=Arial;fillColor=#F2F2F2;" value="&lt;div style=&quot;text-align:center;font-weight:bold;font-size:13px;color:#2B2D42;margin-bottom:6px&quot;&gt;Dữ liệu tĩnh (data/)&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;menu.csv: 37 món&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;taste/: review_items,&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;item_vectors, customers&lt;/div&gt;&lt;div style=&quot;text-align:left;margin-top:4px&quot;&gt;assets/: ảnh món&lt;/div&gt;" vertex="1">
+          <mxGeometry height="147" width="190" x="710" y="311" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="browser" style="verticalAlign=bottom;endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;startArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" target="front" value="HTTP /&lt;br&gt;WebSocket">
+          <mxGeometry relative="1" x="-0.238" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="front" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;startArrow=classic;" target="back" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="back" style="endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;startArrow=classic;" target="kmean" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="back" style="verticalAlign=bottom;endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;startArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" target="supa" value="SQL">
+          <mxGeometry relative="1" x="0.0037" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="data" style="verticalAlign=bottom;endArrow=classic;html=1;rounded=0;strokeColor=#2B2D42;strokeWidth=1.5;fontSize=11;fontFamily=Arial;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="kmean" value="đọc khi&lt;br&gt;huấn luyện">
+          <mxGeometry relative="1" x="-0.215" y="-16" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

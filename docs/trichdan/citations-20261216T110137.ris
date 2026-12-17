@@ -1,0 +1,26 @@
+Provider: Silverchair
+Database: Oxford University Press
+Content: text/plain; charset="UTF-8"
+
+TY  - JOUR
+AU  - Dempster, A. P.
+AU  - Laird, N. M.
+AU  - Rubin, D. B.
+T1  - Maximum Likelihood from Incomplete Data Via the EM Algorithm
+PY  - 1977
+Y1  - 1977/09/01
+DO  - 10.1111/j.2517-6161.1977.tb01600.x
+JO  - Journal of the Royal Statistical Society: Series B (Methodological)
+JA  - Royal Statistical Society. Journal. Series B: Methodological
+VL  - 39
+IS  - 1
+SP  - 1
+EP  - 22
+SN  - 0035-9246
+AB  - A broadly applicable algorithm for computing maximum likelihood estimates from incomplete data is presented at various levels of generality. Theory showing the monotone behaviour of the likelihood and convergence of the algorithm is derived. Many examples are sketched, including missing value situations, applications to grouped, censored or truncated data, finite mixture models, variance component estimation, hyperparameter estimation, iteratively reweighted least squares and factor analysis.
+Y2  - 12/16/2026
+UR  - https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+ER  - 
+
+
+

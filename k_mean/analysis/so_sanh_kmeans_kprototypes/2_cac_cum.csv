@@ -1,0 +1,14 @@
+﻿Thuật toán,Cụm,Số khách,Tỷ lệ (%),Số món TB,Nhóm món nổi bật,Món hay nhắc,Tag yêu thích,Ứng với cụm bên kia
+K-Prototypes (K = 6),Hội Hảo Ngọt,63,30.6,2.2,"Gà rán truyền thống 67%, Tráng miệng 27%","Gà Giòn 60%, Bánh Trứng Nướng 17%, Kem Ốc Quế 10%, Gà Quay Nguyên Đùi 7%","tráng miệng, sốt ngọt",
+K-Prototypes (K = 6),Hội Khoai Giòn,50,24.3,2.4,"Khoai, gà viên, salad (ăn kèm) 48%, Gà rán truyền thống 44%","Gà Giòn 41%, Khoai Tây Chiên 31%, Bánh Trứng Nướng 7%, Khoai Tây Nghiền 4%","món ăn kèm, không thịt",
+K-Prototypes (K = 6),Hội Mê Cay,30,14.6,2.2,"Gà cay 47%, Gà rán truyền thống 35%, Khoai, gà viên, salad (ăn kèm) 8%","Gà Giòn Cay 44%, Gà Giòn 33%, Khoai Tây Chiên 9%, Bánh Trứng Nướng 6%","vị cay, gà",
+K-Prototypes (K = 6),Hội Mì Ý,20,9.7,2.2,"Mì Ý 48%, Gà rán truyền thống 42%","Mì Ý Xúc Xích 44%, Gà Giòn 42%, Khoai Tây Chiên 5%, Mì Ý Gà Viên 2%","mì Ý, sốt ngọt, nhân gà",
+K-Prototypes (K = 6),Hội Burger,17,8.3,2.2,"Burger 47%, Gà rán truyền thống 29%, Tráng miệng 15%","Gà Giòn 29%, Burger Gà Sốt Mayo 16%, Burger Tôm 13%, Bánh Trứng Nướng 13%","nhân tôm, burger, vị cay",
+K-Prototypes (K = 6),Hội Ăn Thả Ga,26,12.6,4.5,"Gà rán truyền thống 31%, Cơm 18%, Khoai, gà viên, salad (ăn kèm) 17%, Tráng miệng 11%, Gà cay 11%","Gà Giòn 24%, Khoai Tây Chiên 14%, Gà Giòn Cay 12%, Cơm Gà Giòn 9%","cơm, vị cay",
+K-Means (K = 7),Hội Hảo Ngọt,37,18.0,2.3,"Gà rán truyền thống 49%, Tráng miệng 48%","Gà Giòn 41%, Bánh Trứng Nướng 29%, Kem Ốc Quế 19%, Gà Quay Nguyên Đùi 7%","tráng miệng, sốt ngọt, không thịt","Hội Hảo Ngọt (35), Hội Ăn Thả Ga (2)"
+K-Means (K = 7),Hội Gà Rán Chính Hiệu,28,13.6,2.1,"Gà rán truyền thống 86%, Nước uống 12%","Gà Giòn 81%, Pepsi 12%, Gà Quay Nguyên Đùi 5%, combo_nhom_2 2%","gà, vị truyền thống",Hội Hảo Ngọt (28)
+K-Means (K = 7),Hội Khoai Giòn,51,24.8,2.5,"Khoai, gà viên, salad (ăn kèm) 48%, Gà rán truyền thống 43%","Gà Giòn 41%, Khoai Tây Chiên 31%, Bánh Trứng Nướng 6%, Khoai Tây Nghiền 4%","món ăn kèm, không thịt","Hội Khoai Giòn (50), Hội Ăn Thả Ga (1)"
+K-Means (K = 7),Hội Mê Cay,34,16.5,2.4,"Gà cay 45%, Gà rán truyền thống 35%, Khoai, gà viên, salad (ăn kèm) 9%","Gà Giòn Cay 41%, Gà Giòn 33%, Khoai Tây Chiên 9%, Bánh Trứng Nướng 6%","vị cay, gà","Hội Mê Cay (30), Hội Ăn Thả Ga (3), Hội Mì Ý (1)"
+K-Means (K = 7),Hội Mì Ý,19,9.2,2.1,"Mì Ý 48%, Gà rán truyền thống 42%","Mì Ý Xúc Xích 45%, Gà Giòn 42%, Khoai Tây Chiên 5%, Mì Ý Gà Viên 2%","mì Ý, sốt ngọt, nhân gà",Hội Mì Ý (19)
+K-Means (K = 7),Hội Burger,17,8.3,2.2,"Burger 47%, Gà rán truyền thống 29%, Tráng miệng 15%","Gà Giòn 29%, Burger Gà Sốt Mayo 16%, Burger Tôm 13%, Bánh Trứng Nướng 13%","nhân tôm, burger, vị cay",Hội Burger (17)
+K-Means (K = 7),Hội Ăn Thả Ga,20,9.7,4.6,"Gà rán truyền thống 31%, Cơm 23%, Khoai, gà viên, salad (ăn kèm) 14%, Gà cay 9%, Tráng miệng 8%","Gà Giòn 23%, Khoai Tây Chiên 12%, Cơm Gà Giòn 11%, Gà Giòn Cay 10%",cơm,Hội Ăn Thả Ga (20)

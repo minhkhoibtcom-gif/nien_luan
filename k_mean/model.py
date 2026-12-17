@@ -93,7 +93,7 @@ def load_tags(path=DATA_DIR / "item_vectors.csv"):
 def item_groups(menu=None, tags=None):
     """Nhóm món (GROUPS) của từng mã món trong menu, suy ra từ tag loai:* của món (không theo danh mục hiển thị,
     vd gà viên bày ở danh mục Gà giòn nhưng tag là món ăn kèm). Món chưa có tag thì suy theo danh mục."""
-    menu = pd.read_csv(MENU_FILE) if menu is None else menu
+    menu = read_table(MENU_FILE) if menu is None else menu
     tags = load_tags() if tags is None else tags
     by_tag = {"loai:burger": "burger", "loai:com": "com", "loai:mi_y": "mi_y", "loai:an_kem": "an_kem",
               "loai:trang_mieng": "trang_mieng", "loai:nuoc": "nuoc"}
