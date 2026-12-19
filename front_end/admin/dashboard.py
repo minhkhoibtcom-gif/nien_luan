@@ -10,7 +10,7 @@ from front_end import session
 from front_end import ui
 from back_end.menu import list_price
 from k_mean.model import (GROUP_LABEL, SEGMENT_ORDER, SELECTABLE_GROUPS, STRATEGIES, TAG_LABEL, predict_shares,
-                          segment_profile)
+                          segment_distances, segment_profile)
 
 session.require_admin()
 
@@ -52,6 +52,15 @@ def tags_text(tags):
 def show_strategy(segment):
     st.markdown("\n".join(f"- {text}" for text in STRATEGIES[segment])
                 + f"\n- Tag yêu thích (dùng để random combo tuần): **{tags_text(model.favorites[segment])}**.")
+
+
+def show_distances(distances, segment):
+    """Bảng khoảng cách từ khách tới tâm 7 cụm kèm tag yêu thích của từng cụm; tô nền cụm khách thuộc về."""
+    table = pd.DataFrame({"Cụm": distances.index, "Khoảng cách tới tâm": distances.to_numpy(),
+                          "Tag yêu thích": [tags_text(model.favorites[s]) for s in distances.index]})
+    styled = table.style.format({"Khoảng cách tới tâm": "{:.2f}"}).apply(
+        lambda r: ["background-color: #fff3cd; font-weight: 700" if r["Cụm"] == segment else ""] * len(r), axis=1)
+    st.dataframe(styled, width="stretch", hide_index=True)
 
 
 def show_combos(segment, highlight=None, extra=None):
@@ -303,12 +312,16 @@ with content:
         if submitted and not picked:
             st.warning("Chọn ít nhất một nhóm món.")
         elif submitted:
-            segment = predict_shares(model, {g: 1 / len(picked) for g in picked}, n_items)
+            shares = {g: 1 / len(picked) for g in picked}
+            segment = predict_shares(model, shares, n_items)
             p = profile.loc[segment]
             st.subheader(f"Khách hàng thuộc cụm: {segment}")
             m1, m2 = st.columns(2)
             m1.metric("Quy mô cụm", f"{p['Số khách']} khách", f"{p['Tỷ lệ (%)']}% tổng số", delta_color="off")
             m2.metric("Số món TB mỗi khách", p["Số món TB"])
+            st.markdown("**Khoảng cách tới tâm 7 cụm và tag yêu thích của từng cụm**")
+            show_distances(segment_distances(model, shares, n_items), segment)
+            st.caption("Khoảng cách Euclid trên dữ liệu đã chuẩn hóa, xếp từ gần đến xa. Khách thuộc cụm có tâm gần nhất.")
             st.markdown("**Chiến lược đề xuất**")
             show_strategy(segment)
             st.caption("Các cụm có chồng lấn nên kết quả mang tính tham khảo.")

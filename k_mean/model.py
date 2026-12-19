@@ -195,16 +195,30 @@ def trained():
     return train()
 
 
-def predict_shares(model, shares, n_items=None):
-    """Xếp một khách vào cụm có tâm gần nhất, từ tỷ lệ nhóm món ({nhóm: tỷ lệ}, tổng 1). Thiếu số món thì lấy
-    trung vị. Trả về tên cụm, hoặc None nếu không có món nào."""
+def _customer_vector(model, shares, n_items=None):
+    """Vector 19 cột (đã chuẩn hóa) của một khách từ tỷ lệ nhóm món; None nếu không có món nào."""
     total = sum(shares.get(g, 0) for g in GROUPS)
     if total <= 0:
         return None
     row = {g: shares.get(g, 0) / total for g in GROUPS}
     row["n_mon"] = model.n_mon_median if n_items is None else float(n_items)
-    x = _matrix(model.scaler, pd.DataFrame([row])[NUM_COLS], [{"mon_kem": main_side(row)}])
-    return model.segment_names[int(model.km.predict(x)[0])]
+    return _matrix(model.scaler, pd.DataFrame([row])[NUM_COLS], [{"mon_kem": main_side(row)}])
+
+
+def predict_shares(model, shares, n_items=None):
+    """Xếp một khách vào cụm có tâm gần nhất, từ tỷ lệ nhóm món ({nhóm: tỷ lệ}, tổng 1). Thiếu số món thì lấy
+    trung vị. Trả về tên cụm, hoặc None nếu không có món nào."""
+    x = _customer_vector(model, shares, n_items)
+    return None if x is None else model.segment_names[int(model.km.predict(x)[0])]
+
+
+def segment_distances(model, shares, n_items=None):
+    """Khoảng cách Euclid từ một khách tới tâm từng cụm (Series tên cụm -> khoảng cách, gần nhất đứng đầu);
+    None nếu không có món nào."""
+    x = _customer_vector(model, shares, n_items)
+    if x is None:
+        return None
+    return pd.Series({model.segment_names[i]: float(d) for i, d in enumerate(model.km.transform(x)[0])}).sort_values()
 
 
 def segment_profile(model):
