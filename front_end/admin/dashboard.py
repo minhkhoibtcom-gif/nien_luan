@@ -321,10 +321,8 @@ with content:
             m2.metric("Số món TB mỗi khách", p["Số món TB"])
             st.markdown("**Khoảng cách tới tâm 7 cụm và tag yêu thích của từng cụm**")
             show_distances(segment_distances(model, shares, n_items), segment)
-            st.caption("Khoảng cách Euclid trên dữ liệu đã chuẩn hóa, xếp từ gần đến xa. Khách thuộc cụm có tâm gần nhất.")
             st.markdown("**Chiến lược đề xuất**")
             show_strategy(segment)
-            st.caption("Các cụm có chồng lấn nên kết quả mang tính tham khảo.")
             combo = combos.pick_for(segment)
             if combo is not None:
                 st.markdown(f"**Combo gợi ý chính: {combo.name}**")
