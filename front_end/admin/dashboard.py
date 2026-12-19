@@ -17,6 +17,9 @@ session.require_admin()
 PALETTE = ["#d62828", "#f6aa1c", "#2a9d8f", "#264653", "#e76f51", "#8e7dbe", "#a7c957", "#6c757d", "#bc6c25"]
 YELLOW = "#f6aa1c"  # nền sáng: chữ màu tối
 INK = "#2b2d42"
+# Lựa chọn "Không thịt" ở mục Tạo thử khách mới: tính là gọi các nhóm có món không thịt (trừ nước uống)
+MEATLESS = "khong_thit"
+MEATLESS_GROUPS = ["an_kem", "trang_mieng"]
 
 
 def sizes_chart(counts):
@@ -304,15 +307,18 @@ with content:
     # ---------- Tạo thử khách mới ----------
     if section == "Tạo thử khách mới":
         with st.form("new_customer"):
-            picked = st.multiselect("Khách hay gọi những món gì?", SELECTABLE_GROUPS, default=["ga_truyen_thong"],
-                                    format_func=GROUP_LABEL.get)
+            picked = st.multiselect("Khách hay gọi những món gì?", SELECTABLE_GROUPS + [MEATLESS],
+                                    default=["ga_truyen_thong"],
+                                    format_func=lambda g: ("Không thịt (món ăn kèm, tráng miệng)" if g == MEATLESS
+                                                           else GROUP_LABEL[g]))
             n_items = st.number_input("Mỗi lần thường gọi mấy món", min_value=1, max_value=10, value=2, step=1)
             submitted = st.form_submit_button("Xác định cụm", type="primary")
 
         if submitted and not picked:
             st.warning("Chọn ít nhất một nhóm món.")
         elif submitted:
-            shares = {g: 1 / len(picked) for g in picked}
+            chosen = {g for g in picked if g != MEATLESS} | set(MEATLESS_GROUPS if MEATLESS in picked else [])
+            shares = {g: 1 / len(chosen) for g in chosen}
             segment = predict_shares(model, shares, n_items)
             p = profile.loc[segment]
             st.subheader(f"Khách hàng thuộc cụm: {segment}")
